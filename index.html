@@ -144,7 +144,7 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .st{flex:none;text-align:right;line-height:1.25}.st b{display:block;font:700 14px Unbounded,system-ui,sans-serif}.st small{color:var(--mut);font-size:12px}
 .tech{margin:0 2px 10px;color:var(--mut);font-size:11px;word-break:break-word}
-#chl{height:calc(var(--tg-viewport-stable-height,100svh) - 300px);min-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
+#chl{height:calc(var(--vh,100svh) - 300px);min-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
 .cm{align-self:flex-start;max-width:86%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:var(--bg);border:1px solid var(--line);word-break:break-word;overflow-wrap:anywhere}
 .cm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--bam);border-color:var(--bam);color:#fff}
 .cm b{display:block;font-size:12px;color:var(--bam)}.cm.me b{display:none}
@@ -226,7 +226,7 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .app{padding-top:6px}
 .cr{margin:0 0 4px}.cog{width:32px;height:32px;font-size:18px}
 .lp{margin-top:6px}
-body.fight .app{height:calc(var(--tg-viewport-stable-height,100svh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;overflow-y:auto}
+body.fight .app{height:calc(var(--vh,100svh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;overflow-y:auto}
 body.fight #p1{display:flex;flex-direction:column;flex:1;min-height:0}
 body.fight .stage{flex:1;min-height:220px;margin-top:8px}
 body.fight .stats.mini{margin:6px 0 0;flex:none}
@@ -360,7 +360,15 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 
 <script>
 const $=s=>document.querySelector(s);
+/* высота экрана считается по реальному размеру окна и пересчитывается при каждом возврате в игру (после сворачивания Telegram мог отдать неверную высоту) */
+function setVh(){const h=window.innerHeight;if(h>300)document.documentElement.style.setProperty('--vh',h+'px')}
+setVh();
+['resize','orientationchange','pageshow','focus'].forEach(ev=>addEventListener(ev,()=>{setVh();setTimeout(setVh,150);setTimeout(setVh,600)}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setVh();setTimeout(setVh,150);setTimeout(setVh,600);setTimeout(setVh,1500)}});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',setVh);
+
 const tg=window.Telegram&&window.Telegram.WebApp;
+try{if(tg&&tg.onEvent)tg.onEvent('viewportChanged',()=>{setVh();setTimeout(setVh,200)})}catch(e){}
 if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}}
 const hap=t=>{try{tg&&tg.HapticFeedback.impactOccurred(t)}catch(e){}};
 /* звуки: синтезируются на лету, внешних файлов нет */
