@@ -1125,6 +1125,17 @@ window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')strike('l');if(e.ke
 
 
 /* авто-режим для слабых телефонов: если кадры долго идут медленнее ~28 мс, включаем облегчённую графику */
+/* автообновление: если на GitHub уже лежит более новая версия, а телефон (особенно iPhone) показывает старую из кэша, открываем игру по новому адресу */
+const APP_VER='2026-12-20-c';
+(async()=>{try{
+  const u=new URL(location.href);if(u.protocol!=='https:'&&u.protocol!=='http:')return;
+  const r=await fetch(u.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const APP_VER='([^']+)'/);
+  if(!m||m[1]===APP_VER||u.searchParams.get('v')===m[1])return;
+  const k='dodzyo-reload';let seen='';try{seen=sessionStorage.getItem(k)||''}catch(e){}
+  if(seen===m[1])return;try{sessionStorage.setItem(k,m[1])}catch(e){}
+  u.searchParams.set('v',m[1]);location.replace(u.toString());
+}catch(e){}})();
 /* iPhone: запрет увеличения страницы щипком и двойным касанием */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let LITE=false;
@@ -1201,7 +1212,8 @@ $('#dok').onclick=()=>{
 
 /* после победы игра стоит на паузе, пока игрок сам не нажмёт «Следующий уровень» */
 let nxT=0;
-function winModal(lv,isNew){
+function winModal(lv,isNew){try{winModal2(lv,isNew)}catch(e){naming=false;W.wait=0;startWave()}}
+function winModal2(lv,isNew){
   if(!W.wait)return;
   if(loot||cur){setTimeout(()=>winModal(lv,isNew),400);return}
   naming=true;
