@@ -185,7 +185,7 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 #chs{flex:none;width:48px;border:0;border-radius:12px;background:var(--bam);color:#fff;font-size:20px;cursor:pointer}
 #chs:disabled{opacity:.5}
 #chn{margin-top:6px;min-height:16px;font-size:12px;color:var(--seal)}
-#t6{position:relative}#t6.nw::after{content:"";position:absolute;top:4px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--seal);border:2px solid var(--surf)}
+#t6{position:relative}#t6.nw::after{content:"";position:absolute;top:3px;right:calc(50% - 24px);width:12px;height:12px;border-radius:50%;background:#E5322D;border:2px solid var(--surf);animation:nwp 1.4s ease-in-out infinite}
 .gap{text-align:center;color:var(--mut);margin:-2px 0 4px}
 .nmo{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);z-index:20}
 .nmo.open{display:flex}
@@ -293,6 +293,7 @@ body.lite .z svg{animation-duration:.7s}
 /* фон окна чата: тёмный лес с рисунками (черепа, мечи, монеты, камни) */
 #chl{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.13%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate%2822 24%29 rotate%28-15%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28112 18%29 rotate%2820%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2870 66%29%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%229%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%224.5%22/%3E%3C/g%3E%3Cg transform=%22translate%28142 78%29 rotate%2812%29%22%3E%3Cpath d=%22M12 2l9 8-9 14L3 10zM3 10h18M8 10l4-8 4 8%22/%3E%3C/g%3E%3Cg transform=%22translate%2818 100%29 rotate%288%29%22%3E%3Cpath d=%22M3 22V6l9-4 9 4v16M3 12h18%22/%3E%3C/g%3E%3Cg transform=%22translate%2890 128%29 rotate%28-10%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28144 140%29 rotate%28-25%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2834 156%29%22%3E%3Ccircle cx=%229%22 cy=%229%22 r=%227%22/%3E%3Ccircle cx=%229%22 cy=%229%22 r=%223.4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(rgba(10,20,14,.5),rgba(10,20,14,.5)),linear-gradient(var(--s1),var(--s2));border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 #chl .lk{color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@keyframes nwp{50%{box-shadow:0 0 0 5px rgba(229,50,45,.3)}}
 </style>
 </head>
 <body class="fight">
@@ -821,6 +822,9 @@ async function loadBoard(){
 }
 /* общий чат (файл chat.sql): сообщения хранятся в Supabase, имя отправителя берётся из рейтинга */
 let cmsgs=[],clast=0,cbusy=false,cinit=false,cerr='',ctick=0;
+/* красная точка на вкладке «Чат»: номер последнего прочитанного сообщения хранится на телефоне */
+let cseen=null;try{const v=localStorage.getItem('dodzyo-chatseen');if(v!==null)cseen=Number(v)||0}catch(e){}
+const setSeen=n=>{cseen=n;try{localStorage.setItem('dodzyo-chatseen',String(n))}catch(e){}};
 const CERR={auth:'Откройте игру через бота в Telegram.',noplayer:'Сначала пройдите уровень, чтобы попасть в игру.',empty:'Введите сообщение.',link:'Ссылки и @имена в чате запрещены.',fast:'Не так быстро. Подождите пару секунд.',dup:'Такое сообщение уже отправлено.'};
 const hhmm=t=>{const d=new Date(t*1000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function renderChat(){
@@ -843,15 +847,18 @@ async function pollChat(){
       if(fresh.length){
         clast=fresh[fresh.length-1].id;
         cmsgs=cmsgs.concat(fresh).slice(-120);
-        if(tab==='chat')renderChat();
-        else if(!first&&fresh.some(m=>!m.me))$('#t6').classList.add('nw');
+        if(tab==='chat'){renderChat();setSeen(clast)}
+        else{
+          if(cseen===null)setSeen(clast);
+          else{const lo=fresh.filter(m=>!m.me).reduce((a,m)=>Math.max(a,m.id),0);if(lo>cseen)$('#t6').classList.add('nw')}
+        }
       }
     }else if(tab==='chat'&&!cmsgs.length)renderChat();
   }catch(e){cerr=String((e&&e.message)||e);if(tab==='chat'&&!cmsgs.length)renderChat()}
   cbusy=false;
 }
 function openChat(){window.scrollTo(0,0);
-  $('#t6').classList.remove('nw');
+  $('#t6').classList.remove('nw');if(clast)setSeen(clast);
   $('#chn').textContent=TGU?'':'Откройте игру через бота в Telegram, чтобы писать в чат.';
   renderChat();pollChat();
 }
@@ -878,7 +885,7 @@ setInterval(()=>{
   if(document.hidden||!TGU)return;
   ctick++;
   if(tab==='chat')pollChat();
-  else if(ctick%4===0)pollChat();
+  else if(ctick%2===0)pollChat();
 },4000);
 setTimeout(pollChat,2500);
 function renderBoard(){
