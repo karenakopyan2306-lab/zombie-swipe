@@ -52,6 +52,9 @@ h2 small{font:500 13px Manrope,system-ui,sans-serif;color:var(--mut)}
 .slot.e{border-style:dashed;opacity:.55;cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 0}
+.stats.mini{margin:8px 0 0}
+.stats.mini span{padding:4px 1px;font-size:9.5px}
+.stats.mini b{font-size:13px}
 .stats span{background:var(--surf);border:2px solid var(--line);border-radius:10px;padding:6px 1px;text-align:center;font-size:10px;color:var(--mut)}
 .stats b{display:block;color:var(--ink);font:700 14px Unbounded,system-ui,sans-serif}
 .loot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(0,0,0,.62);z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center}
@@ -122,6 +125,17 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .st{flex:none;text-align:right;line-height:1.25}.st b{display:block;font:700 14px Unbounded,system-ui,sans-serif}.st small{color:var(--mut);font-size:12px}
 .tech{margin:0 2px 10px;color:var(--mut);font-size:11px;word-break:break-word}
+#chl{height:calc(var(--tg-viewport-stable-height,100svh) - 300px);min-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
+.cm{align-self:flex-start;max-width:86%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:var(--bg);border:1px solid var(--line);word-break:break-word;overflow-wrap:anywhere}
+.cm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--bam);border-color:var(--bam);color:#fff}
+.cm b{display:block;font-size:12px;color:var(--bam)}.cm.me b{display:none}
+.cm small{margin-left:8px;color:var(--mut);font-size:10px;float:right;padding-top:4px}.cm.me small{color:rgba(255,255,255,.75)}
+#chf{display:flex;gap:8px;margin-top:8px}
+#chi{flex:1;min-width:0;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);font:500 16px Manrope,system-ui,sans-serif}
+#chs{flex:none;width:48px;border:0;border-radius:12px;background:var(--bam);color:#fff;font-size:20px;cursor:pointer}
+#chs:disabled{opacity:.5}
+#chn{margin-top:6px;min-height:16px;font-size:12px;color:var(--seal)}
+#t6{position:relative}#t6.nw::after{content:"";position:absolute;top:4px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--seal);border:2px solid var(--surf)}
 .gap{text-align:center;color:var(--mut);margin:-2px 0 4px}
 .nmo{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);z-index:20}
 .nmo.open{display:flex}
@@ -182,9 +196,18 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .banner.ok{font-size:28px;text-shadow:0 2px 0 #2E7D4F,0 0 24px #4CAF7A}
 .banner.gold{text-shadow:0 2px 0 #B07F10,0 0 26px #F0BF45}
 @media (prefers-reduced-motion:reduce){.fx,.conf{display:none}}
+
+/* вкладка «Бой» целиком помещается на экран, без прокрутки */
+.app{padding-top:6px}
+.cr{margin:0 0 4px}.cog{width:32px;height:32px;font-size:18px}
+.lp{margin-top:6px}
+body.fight .app{height:calc(var(--tg-viewport-stable-height,100svh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;overflow-y:auto}
+body.fight #p1{display:flex;flex-direction:column;flex:1;min-height:0}
+body.fight .stage{flex:1;min-height:220px;margin-top:8px}
+body.fight .stats.mini{margin:6px 0 0;flex:none}
 </style>
 </head>
-<body>
+<body class="fight">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-sword" viewBox="0 0 24 24"><path d="M6 18L18 6M14 6h4v4M8 13l3 3M5 19l-1.5 1.5"/></symbol>
 <symbol id="i-helm" viewBox="0 0 24 24"><path d="M5 15a7 7 0 0 1 14 0v4H5zM5 15h14M12 8v7"/></symbol>
@@ -198,6 +221,8 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 <symbol id="i-hero" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
 <symbol id="i-pants" viewBox="0 0 24 24"><path d="M7 3h10l1.5 17.5h-5.2L12 11l-1.3 9.5H5.5zM7 7.5h10"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 17-3-7z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
 <symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></symbol>
 </defs></svg>
@@ -231,6 +256,7 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
     </svg></div>
     <span class="slash l" id="sl"></span><span class="slash r" id="sr"></span>
   </div>
+  <div class="stats mini" id="fstats" aria-label="Характеристики героя"></div>
   </section>
   <section id="p2" hidden>
     <div class="hs" id="hs"><div class="hh"><span id="hl"></span><span id="hg"></span></div>
@@ -253,14 +279,14 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
       <line id="fblade" x1="85" y1="92" x2="85" y2="14" stroke="#9AA7AF" stroke-width="5" stroke-linecap="round"/><line x1="83.5" y1="88" x2="83.5" y2="22" stroke="#fff" stroke-width="1.4" opacity=".6"/><rect x="77" y="90" width="16" height="6" rx="2" fill="#6B4A2B"/><circle cx="85" cy="100" r="4.8" fill="#F2C9A5"/>
     </svg></div>
     <div class="eq" id="eq" style="margin-top:12px"></div>
-    <div class="stats" id="stats"></div>
     <h2>Прокачка</h2>
     <div id="ups"></div>
   </section>
   <section id="p5" hidden><h2>Рейтинг</h2><div id="board"></div></section>
+  <section id="p6" hidden><h2>Общий чат</h2><div id="chl" aria-live="polite"></div><form id="chf" autocomplete="off"><input id="chi" maxlength="200" placeholder="Сообщение" enterkeyhint="send"><button id="chs" type="submit" aria-label="Отправить"><svg class="ic"><use href="#i-send"/></svg></button></form><div id="chn"></div></section>
   <section id="p4" hidden><h2>Магазин</h2><div class="lk">Скоро здесь появятся покупки. Следите за обновлениями.</div></section>
   <div id="status" aria-live="polite"></div>
-  <nav class="tabs"><button id="t1" class="on" aria-selected="true"><span><svg class="ic"><use href="#i-fight"/></svg></span>Бой</button><button id="t2" aria-selected="false"><span><svg class="ic"><use href="#i-hero"/></svg></span>Герой</button><button id="t5" aria-selected="false"><span><svg class="ic"><use href="#i-trophy"/></svg></span>Рейтинг</button><button id="t4" aria-selected="false"><span><svg class="ic"><use href="#i-shop"/></svg></span>Магазин</button></nav>
+  <nav class="tabs"><button id="t1" class="on" aria-selected="true"><span><svg class="ic"><use href="#i-fight"/></svg></span>Бой</button><button id="t2" aria-selected="false"><span><svg class="ic"><use href="#i-hero"/></svg></span>Герой</button><button id="t5" aria-selected="false"><span><svg class="ic"><use href="#i-trophy"/></svg></span>Рейтинг</button><button id="t6" aria-selected="false"><span><svg class="ic"><use href="#i-chat"/></svg></span>Чат</button><button id="t4" aria-selected="false"><span><svg class="ic"><use href="#i-shop"/></svg></span>Магазин</button></nav>
 </div>
 
 <div class="nmo" id="sto" role="dialog" aria-modal="true" aria-labelledby="stt">
@@ -268,6 +294,7 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
     <h3 id="stt">Настройки</h3>
     <p>Начать игру с начала можно в любой момент. Прогресс героя будет стёрт: уровень, золото, прокачка и вещи. Имя в рейтинге останется.</p>
     <button class="tg" id="stsn"></button>
+    <button class="tg" id="stmu"></button>
     <button class="dgr" id="strs">Начать игру с начала</button>
     <button class="cx" id="stcx">Закрыть</button>
   </div>
@@ -306,10 +333,10 @@ const SND={on:true,ctx:null,vol:.7};
 try{SND.on=localStorage.getItem('dodzyo-snd')!=='0'}catch(e){}
 SND.init=c=>{SND.ctx=c;const m=c.createGain();m.gain.value=SND.vol;const k=c.createDynamicsCompressor();m.connect(k);k.connect(c.destination);SND.out=m;
   const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.nb=n};
-function ac(){
-  if(!SND.on)return null;
-  if(!SND.ctx){try{SND.init(new (window.AudioContext||window.webkitAudioContext)())}catch(e){SND.on=false;return null}}
-  const c=SND.ctx;if(c.state==='suspended'&&!c.startRendering){try{c.resume()}catch(e){}}return c}
+function ctxGet(){
+  if(!SND.ctx){try{SND.init(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
+  const c=SND.ctx;if(c.state==='suspended'&&!c.startRendering&&!document.hidden){try{c.resume()}catch(e){}}return c}
+const ac=()=>SND.on?ctxGet():null;
 const env=(g,t,a,d,pk)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 function tone(o){const c=ac();if(!c)return;const t=c.currentTime+(o.at||0),a=o.a||.005,osc=c.createOscillator(),g=c.createGain();
   osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f0,t);if(o.f1)osc.frequency.exponentialRampToValueAtTime(o.f1,t+a+o.d);
@@ -340,7 +367,42 @@ const sfx={
   tick(){tone({type:'square',f0:900,d:.04,g:.12,lp:4000})},
   buy(){tone({type:'triangle',f0:392,f1:784,d:.18,g:.16});tone({type:'triangle',f0:784,d:.25,g:.12,at:.12})}
 };
-['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{ac()},{passive:true}));
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{ac();musicStart()},{passive:true}));
+/* фоновая музыка: тихая мелодия леса, синтезируется на лету. На боссе тревожнее и быстрее */
+const MUS={on:true,run:false,timer:0,nextT:0,bar:0,vol:.5};
+try{MUS.on=localStorage.getItem('dodzyo-mus')!=='0'}catch(e){}
+const mhz=m=>440*Math.pow(2,(m-69)/12);
+const PROG={calm:{bpm:74,ch:[[57,60,64,69],[53,57,60,65],[55,60,64,67],[55,59,62,67]],bass:[45,41,48,43]},
+  boss:{bpm:96,ch:[[57,60,64,69],[58,62,65,70],[57,60,64,69],[56,59,64,68]],bass:[45,46,45,40]}};
+function musNote(o){const c=SND.ctx,osc=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter(),a=o.a||.01;
+  osc.type=o.type||'triangle';osc.frequency.value=o.f;if(o.det)osc.detune.value=o.det;
+  f.type='lowpass';f.frequency.value=o.lp||1500;
+  g.gain.setValueAtTime(.0001,o.t);g.gain.exponentialRampToValueAtTime(o.g,o.t+a);g.gain.exponentialRampToValueAtTime(.0001,o.t+a+o.d);
+  osc.connect(f);f.connect(g);g.connect(MUS.bus);if(o.wet)g.connect(MUS.echo);osc.start(o.t);osc.stop(o.t+a+o.d+.1)}
+function musicBar(t){
+  const boss=S.wave%10===0,P=boss?PROG.boss:PROG.calm,bd=240/P.bpm,i=MUS.bar%4,ch=P.ch[i],e8=bd/8;
+  ch.slice(0,3).forEach(m=>[-6,6].forEach(dt=>musNote({t,f:mhz(m),det:dt,d:bd*1.1,g:.028,a:bd*.3,lp:650})));
+  musNote({t,f:mhz(P.bass[i]),d:bd*.55,g:.2,type:'sine',lp:380,a:.02});
+  if(boss){for(let k=1;k<4;k++)musNote({t:t+k*bd/4,f:mhz(P.bass[i]),d:bd*.2,g:.14,type:'sine',lp:380,a:.01})}
+  else musNote({t:t+bd/2,f:mhz(P.bass[i]),d:bd*.4,g:.11,type:'sine',lp:380,a:.02});
+  [0,2,1,3,2,1,3,2].forEach((n,k)=>{if(Math.random()<(boss?.08:.2))return;musNote({t:t+k*e8,f:mhz(ch[n]+12),d:e8*2.8,g:.06,lp:2200,a:.008,wet:1})});
+  MUS.bar++;MUS.nextT=t+bd;
+}
+function musicTick(){const c=SND.ctx;if(!c||!MUS.run)return;while(MUS.nextT<c.currentTime+1.5)musicBar(MUS.nextT)}
+function musicStart(){
+  if(!MUS.on||MUS.run)return;const c=ctxGet();if(!c)return;
+  MUS.run=true;const bus=c.createGain();bus.gain.setValueAtTime(.0001,c.currentTime);bus.gain.linearRampToValueAtTime(MUS.vol,c.currentTime+2.5);bus.connect(SND.out);MUS.bus=bus;
+  const dl=c.createDelay(1.5),fb=c.createGain(),wet=c.createGain(),lp=c.createBiquadFilter();
+  dl.delayTime.value=.6;fb.gain.value=.36;wet.gain.value=.32;lp.type='lowpass';lp.frequency.value=1700;
+  dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(bus);MUS.echo=dl;
+  MUS.nextT=c.currentTime+.3;MUS.bar=0;MUS.timer=setInterval(musicTick,300);musicTick();
+}
+function musicStop(){
+  MUS.run=false;clearInterval(MUS.timer);const c=SND.ctx,b=MUS.bus;
+  if(c&&b){try{b.gain.cancelScheduledValues(c.currentTime);b.gain.setValueAtTime(Math.max(.0001,b.gain.value),c.currentTime);b.gain.linearRampToValueAtTime(.0001,c.currentTime+.5)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},900)}
+}
+document.addEventListener('visibilitychange',()=>{const c=SND.ctx;if(!c||c.startRendering)return;try{if(document.hidden)c.suspend();else if(SND.on||MUS.on)c.resume()}catch(e){}});
+
 
 const KEY='dodzyo-v2';
 let S={wave:1,best:1,nid:1,gold:0,str:0,vit:0,pity:0,name:'',eq:{}};
@@ -380,7 +442,7 @@ function mk(slot,wave,luck){
 }
 let ST;
 function calc(){
-  ST={dmg:4+S.str*2,hp:100+S.vit*15,def:0,dodge:0,crit:0,luck:0,heal:0,slow:0};
+  ST={dmg:6+S.str*2,hp:120+S.vit*15,def:0,dodge:0,crit:0,luck:0,heal:0,slow:0};
   SLOTS.forEach(k=>{const it=S.eq[k];if(it)for(const q in it.s)ST[q]+=it.s[q]});
   ST.def=Math.min(60,ST.def);ST.dodge=Math.min(50,ST.dodge);ST.crit=Math.min(75,ST.crit);
 }
@@ -412,7 +474,8 @@ function renderUI(){
   $('#eq').innerHTML=SLOTS.map(k=>{const it=S.eq[k];
     return it?`<button class="slot" data-s="${k}" style="--c:${RC[it.r]};--g:${RC[it.r]}66">${IC[k]}<small>${esc(it.n)}</small></button>`:`<div class="slot e">${IC[k]}<small>${SN[k]}</small></div>`}).join('');
   const sv=[['dmg','Урон'],['hp','Здоровье'],['def','Защита'],['dodge','Уклон'],['crit','Крит']];
-  $('#stats').innerHTML=sv.map(([k,n])=>`<span><b>${ST[k]}${['def','dodge','crit'].includes(k)?'%':''}</b>${n}</span>`).join('');
+  const shtml=sv.map(([k,n])=>`<span><b>${ST[k]}${['def','dodge','crit'].includes(k)?'%':''}</b>${n}</span>`).join('');
+  $('#fstats').innerHTML=shtml;
 }
 const UPS=[{k:'str',ic:'sword',n:'Сила',d:'+2 урона за уровень',v:2},{k:'vit',ic:'heart',n:'Здоровье',d:'+15 здоровья за уровень',v:15}];
 const ucost=k=>Math.round(15*Math.pow(1.15,S[k]));
@@ -422,8 +485,8 @@ $('#ups').addEventListener('click',e=>{
   const old=ST.hp;S.gold-=c;S[k]++;calc();hp=Math.min(ST.hp,hp+Math.max(0,ST.hp-old));hap('medium');sfx.buy();save();renderUI();
 });
 let tab='fight';
-const TABS=[['fight',1],['hero',2],['shop',4],['board',5]];
-function setTab(t){if(t!==tab)sfx.tick();tab=t;TABS.forEach(([n,i])=>{$('#p'+i).hidden=t!==n;$('#t'+i).classList.toggle('on',t===n);$('#t'+i).setAttribute('aria-selected',t===n)});renderUI();if(t==='board')loadBoard()}
+const TABS=[['fight',1],['hero',2],['shop',4],['board',5],['chat',6]];
+function setTab(t){if(t!==tab)sfx.tick();tab=t;document.body.classList.toggle('fight',t==='fight');TABS.forEach(([n,i])=>{$('#p'+i).hidden=t!==n;$('#t'+i).classList.toggle('on',t===n);$('#t'+i).setAttribute('aria-selected',t===n)});renderUI();if(t==='board')loadBoard();if(t==='chat')openChat()}
 TABS.forEach(([n,i])=>$('#t'+i).onclick=()=>setTab(n));
 /* фон: небо уже в CSS, лес рисуем деревьями в три слоя */
 function forest(host){
@@ -540,6 +603,68 @@ async function loadBoard(){
   catch(e){if(my!==btoken)return;berr=String((e&&e.message)||e);bstate='err'}
   renderBoard();
 }
+/* общий чат (файл chat.sql): сообщения хранятся в Supabase, имя отправителя берётся из рейтинга */
+let cmsgs=[],clast=0,cbusy=false,cinit=false,cerr='',ctick=0;
+const CERR={auth:'Откройте игру через бота в Telegram.',noplayer:'Сначала пройдите уровень, чтобы попасть в игру.',empty:'Введите сообщение.',link:'Ссылки и @имена в чате запрещены.',fast:'Не так быстро. Подождите пару секунд.',dup:'Такое сообщение уже отправлено.'};
+const hhmm=t=>{const d=new Date(t*1000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function renderChat(){
+  const el=$('#chl');if(!el)return;
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  let h='';
+  if(!cmsgs.length)h=`<div class="lk" style="margin:auto">${cinit?'Пока тут тихо. Напишите первым!':(cerr?'Не удалось загрузить чат. Проверьте интернет.':'Загружаем чат…')}</div>`;
+  else h=cmsgs.map(m=>`<div class="cm${m.me?' me':''}"><b>${esc(m.name)}</b>${esc(m.text)}<small>${hhmm(m.at)}</small></div>`).join('');
+  el.innerHTML=h;
+  if(near||!cmsgs.length)el.scrollTop=el.scrollHeight;
+}
+async function pollChat(){
+  if(cbusy||!TGU)return;
+  cbusy=true;
+  try{
+    const d=await rpcGet('chat_list',{p_after:clast,p_id:TGU.id});
+    cerr='';const first=!cinit;cinit=true;
+    if(Array.isArray(d)&&d.length){
+      const fresh=d.filter(m=>m.id>clast);
+      if(fresh.length){
+        clast=fresh[fresh.length-1].id;
+        cmsgs=cmsgs.concat(fresh).slice(-120);
+        if(tab==='chat')renderChat();
+        else if(!first&&fresh.some(m=>!m.me))$('#t6').classList.add('nw');
+      }
+    }else if(tab==='chat'&&!cmsgs.length)renderChat();
+  }catch(e){cerr=String((e&&e.message)||e);if(tab==='chat'&&!cmsgs.length)renderChat()}
+  cbusy=false;
+}
+function openChat(){window.scrollTo(0,0);
+  $('#t6').classList.remove('nw');
+  $('#chn').textContent=TGU?'':'Откройте игру через бота в Telegram, чтобы писать в чат.';
+  renderChat();pollChat();
+}
+async function sendChat(text){
+  const call=async()=>{try{return await rpc('chat_send',{p_id:TGU.id,p_text:text})}catch(e){if(!(e instanceof TypeError))throw e;return await rpcForm('chat_send',{p_id:TGU.id,p_text:text})}};
+  let r=await call();
+  if(r&&r.err==='noplayer'&&S.name){await syncScore(true);r=await call()}
+  return r;
+}
+$('#chf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const inp=$('#chi'),v=inp.value.trim(),n=$('#chn'),b=$('#chs');
+  if(!v||b.disabled)return;
+  if(!TGU){n.textContent='Откройте игру через бота в Telegram, чтобы писать в чат.';return}
+  b.disabled=true;n.textContent='';
+  try{
+    const r=await sendChat(v);
+    if(r&&r.ok){inp.value='';sfx.tick();await pollChat();const el=$('#chl');el.scrollTop=el.scrollHeight}
+    else n.textContent=CERR[r&&r.err]||'Не удалось отправить.';
+  }catch(er){n.textContent='Не удалось отправить. Проверьте интернет.'}
+  b.disabled=false;
+});
+setInterval(()=>{
+  if(document.hidden||!TGU)return;
+  ctick++;
+  if(tab==='chat')pollChat();
+  else if(ctick%4===0)pollChat();
+},4000);
+setTimeout(pollChat,2500);
 function renderBoard(){
   let h=`<div class="seg"><button data-s="best" aria-pressed="${bsort==='best'}">По уровню</button><button data-s="hero" aria-pressed="${bsort==='hero'}">По герою</button></div>`;
   if(bstate==='off')h+='<div class="lk">Рейтинг скоро заработает.</div>';
@@ -592,7 +717,7 @@ $('#nmcx').onclick=closeName;
 $('#nmi').addEventListener('keydown',e=>{if(e.key==='Enter')submitName()});
 
 /* настройки: начать игру с начала (нужно нажать дважды) */
-const sndLabel=()=>{$('#stsn').textContent=SND.on?'Звук: включён':'Звук: выключен'};
+const sndLabel=()=>{$('#stsn').textContent=SND.on?'Звуки: включены':'Звуки: выключены';$('#stmu').textContent=MUS.on?'Музыка: включена':'Музыка: выключена'};
 let rsArm=false;
 function openSet(){if(naming||loot||cur)return;naming=true;rsArm=false;const b=$('#strs');b.textContent='Начать игру с начала';b.className='dgr';sndLabel();$('#sto').classList.add('open')}
 function closeSet(){naming=false;$('#sto').classList.remove('open')}
@@ -602,6 +727,7 @@ function resetGame(){
   closeSet();startWave();save();renderUI();say('Игра начата с начала.');
 }
 $('#stsn').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('dodzyo-snd',SND.on?'1':'0')}catch(e){}sndLabel();if(SND.on)sfx.chime()};
+$('#stmu').onclick=()=>{MUS.on=!MUS.on;try{localStorage.setItem('dodzyo-mus',MUS.on?'1':'0')}catch(e){}sndLabel();if(MUS.on)musicStart();else musicStop()};
 $('#cog').onclick=openSet;$('#stcx').onclick=closeSet;
 $('#sto').addEventListener('pointerdown',e=>{if(e.target===$('#sto'))closeSet()});
 $('#strs').onclick=()=>{if(!rsArm){rsArm=true;const b=$('#strs');b.textContent='Точно? Прогресс будет стёрт';b.className='dgr arm'}else resetGame()};
@@ -611,7 +737,7 @@ let st;function say(t){$('#status').textContent=t;clearTimeout(st);st=setTimeout
 
 /* бой */
 const stage=$('#stage');
-const ZT=[{hp:1,sp:1,dmg:1,s:1,c:'#6FA35B',d:'#4C7A3E',sh:'#5B6B7A'},{hp:.6,sp:1.8,dmg:.7,s:.85,c:'#B4C24F',d:'#8A9638',sh:'#8A5B3A'},{hp:3,sp:.6,dmg:2,s:1.3,c:'#4E8C7A',d:'#336455',sh:'#3E4A5A'},{hp:14,sp:.5,dmg:2.5,s:1.8,c:'#8A4B7E',d:'#5E2F57',sh:'#2B2233'}];
+const ZT=[{hp:1,sp:1,dmg:1,s:1,c:'#6FA35B',d:'#4C7A3E',sh:'#5B6B7A'},{hp:.6,sp:1.8,dmg:.6,s:.85,c:'#B4C24F',d:'#8A9638',sh:'#8A5B3A'},{hp:3,sp:.6,dmg:1.8,s:1.3,c:'#4E8C7A',d:'#336455',sh:'#3E4A5A'},{hp:4,sp:.5,dmg:.8,s:1.8,c:'#8A4B7E',d:'#5E2F57',sh:'#2B2233'}];
 const ZSV=ti=>{const tk=ti===2,bs=ti===3,fs=ti===1;return `<svg viewBox="0 0 50 90">
 <ellipse cx="25" cy="87" rx="16" ry="3" fill="#000" opacity=".25"/>
 ${fs?'<path d="M0 40h6M0 47h8M1 54h6" stroke="#fff" stroke-width="1.5" opacity=".5" stroke-linecap="round"/>':''}
@@ -670,10 +796,10 @@ function banner(t,cls){const b=document.createElement('div');b.className='banner
 function spawn(){
   const roll=Math.random(),tt=S.wave>=5?Math.min(.25,.08+S.wave*.003):0,ft=S.wave>=3?tt+Math.min(.25,.12+S.wave*.004):0;
   const boss=S.wave%10===0&&W.spawned===W.total-1,T=boss?ZT[3]:roll<tt?ZT[2]:roll<ft?ZT[1]:ZT[0];sfx.growl(boss?3:T===ZT[2]?2:T===ZT[1]?(Math.random()<.5?1:-1):(Math.random()<.35?0:-1));
-  const side=Math.random()<.5?-1:1,w=Math.round(52*T.s),max=Math.max(1,Math.round((4+S.wave*2.5)*Math.pow(1.03,S.wave)*T.hp*ZWEAK));
+  const side=Math.random()<.5?-1:1,w=Math.round(52*T.s),max=Math.max(1,Math.round((3+S.wave*1.2)*Math.pow(1.018,S.wave)*T.hp*ZWEAK));
   const el=document.createElement('div');el.className='z';el.style.width=w+'px';el.style.setProperty('--zc',T.c);el.style.setProperty('--zd',T.d);el.style.setProperty('--zs',T.sh);const yy=24+Math.round(Math.random()*20);el.style.bottom=yy+'px';
   el.innerHTML='<div class="zh"><i></i></div>'+ZSV(ZT.indexOf(T));stage.appendChild(el);
-  zs.push({side,d:half()+30,hp:max,max,sp:(40+Math.min(S.wave*1.5,70))*T.sp,dmg:Math.max(1,Math.round((5+S.wave*1.5)*Math.pow(1.02,S.wave)*T.dmg*ZWEAK)),at:.4,w,el,tank:T===ZT[2],boss,kb:16/(T.s*T.s),y:yy,ti:ZT.indexOf(T)});
+  zs.push({side,d:half()+30,hp:max,max,sp:(40+Math.min(S.wave*1.5,70))*T.sp,dmg:Math.max(1,Math.round((4+S.wave*.9)*Math.pow(1.009,S.wave)*T.dmg*ZWEAK)),at:.4,w,el,tank:T===ZT[2],boss,kb:16/(T.s*T.s),y:yy,ti:ZT.indexOf(T)});
   W.spawned++;if(boss){say('Появился босс!');banner('Босс');shake('sh2')}
 }
 function pop(t,x,cls,col){const n=document.createElement('div');n.className='pop '+(cls||'');n.innerHTML=t;n.style.left=x+'px';if(col)n.style.color=col;stage.appendChild(n);n.addEventListener('animationend',()=>n.remove())}
@@ -688,13 +814,13 @@ function die(){zs.forEach(z=>z.el.remove());zs=[];hp=ST.hp;say('Вы пали. �
 function kill(z){
   z.el.classList.add('dying');setTimeout(()=>z.el.remove(),320);zs.splice(zs.indexOf(z),1);W.killed++;burst(zx(z),z.y+40,z.boss?18:8,ZT[z.ti].c,70,6);fxDeath(z);sfx.zdie(z);if(z.boss){shake('sh2');banner('Босс повержен','gold');confetti(30)}
   if(ST.heal){hp=Math.min(ST.hp,hp+ST.heal);renderHP()}
-  const gg=1+Math.floor(S.wave/3);S.gold+=gg;S.pity=(S.pity||0)+1;burst(zx(z),z.y+40,Math.min(8,2+gg),'#F0BF45',60,5);pop(COIN+' '+gg,zx(z),'g');sfx.coin(.15);
+  const gg=2+Math.floor(S.wave/3);S.gold+=gg;S.pity=(S.pity||0)+1;burst(zx(z),z.y+40,Math.min(8,2+gg),'#F0BF45',60,5);pop(COIN+' '+gg,zx(z),'g');sfx.coin(.15);
   const ch=(DROP+S.pity*PITY+(z.tank?.1:0))*(1+Math.min(ST.luck,200)/200);
   setGold();
   if(z.boss||Math.random()<ch){S.pity=0;const it=mk(rnd(SLOTS),S.wave,ST.luck+(z.boss?150:0));fxDrop(zx(z),z.y+46,RC[it.r],it.r);showLoot(it)}
   renderWave();
 }
-const ZWEAK=.65; /* во сколько раз зомби слабее прежнего: здоровье и урон */
+const ZWEAK=1; /* общий множитель силы зомби (баланс посчитан симуляцией, см. числа в spawn) */
 const REACH=118; /* на каком расстоянии от героя зомби можно ударить (зомби бьют с 52) */
 function strike(dir){
   if(loot||naming||cur||tab!=='fight')return;
@@ -735,9 +861,11 @@ function loop(ts){
   const h=half();
   for(const z of zs.slice()){
     if(z.d>52)z.d-=z.sp*(1-ST.slow/100)*dt;
-    else{z.at-=dt;if(z.at<=0){z.at=1;hurt(z);if(hp<=0)return}}
+    else{z.at-=dt;if(z.at<=0){z.at=z.boss?1.5:1;hurt(z);if(W.brk>0)return}}
     place(z,h);
   }
+  /* если герой пал, уровень не засчитываем: die() уже очистил поле и запустил повтор */
+  if(W.brk>0)return;
   if(W.spawned===W.total&&!zs.length){if(S.wave===S.best){S.best++;S.wave++}hp=ST.hp;say('Уровень пройден. Здоровье восстановлено.');banner('Уровень пройден!','ok');sfx.win();confetti(38);fxFlash('#FFF3B0');fxRing(half(),90,'#4CAF7A',6,.7);fxRing(half(),90,'#F0BF45',9,.9);save();W.brk=1.5;renderHP();renderWave()}
 }
 
