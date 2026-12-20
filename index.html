@@ -1147,7 +1147,8 @@ $('#dbtn').onclick=()=>showDaily(true);
 /* приглашение друзей (файл referrals.sql): ссылка вида t.me/ZombieSwipeBot?startapp=r<номер>.
    Друг получает RF_IN золота сразу, пригласивший RF_OUT за каждого друга, дошедшего до 3 уровня */
 const RF_IN=200,RF_OUT=300,BOT='ZombieSwipeBot';
-const refLink=()=>TGU?`https://t.me/${BOT}?startapp=r${TGU.id}`:'';
+const APPNAME='play'; /* короткое имя приложения из BotFather /newapp, ссылка t.me/бот/play показывает картинку, описание и кнопку */
+const refLink=()=>TGU?`https://t.me/${BOT}/${APPNAME}?startapp=r${TGU.id}`:'';
 let rinfo=null;
 async function post(fn,body){
   try{return await rpc(fn,body)}catch(e){if(!(e instanceof TypeError))throw e;return await rpcForm(fn,body)}
