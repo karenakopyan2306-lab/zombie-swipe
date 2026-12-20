@@ -65,6 +65,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lc p{margin:10px 0;font-size:15px}.lc .m{color:var(--mut);font-size:13px}.lc .u{color:var(--bam)}.lc .d{color:var(--seal)}
 .lb{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px}
 .lb button{padding:12px;border-radius:999px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font:700 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.verd{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px -4px 8px;padding:8px 10px;border-radius:12px;font:800 14px Manrope,system-ui,sans-serif}
+.verd span{font-size:18px}
+.verd.kup{background:rgba(63,160,96,.16);color:#2E8B57}.verd.kdn{background:rgba(224,99,92,.16);color:#C2403A}.verd.keq{background:var(--line);color:var(--mut)}.verd.knew{background:rgba(63,127,208,.15);color:#3F7FD0}
+.cmh,.cmr{display:grid;grid-template-columns:1fr 38px 24px 38px 38px;align-items:center;gap:2px;text-align:right}
+.cmh{margin-top:8px;font:700 11px Manrope,system-ui,sans-serif;color:var(--mut)}
+.cmr{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.cmr .cmn{text-align:left;font-size:13px}.cmr .cmv{color:var(--mut)}.cmr .cma{text-align:center;font-size:15px}.cmr i{font-style:normal;font-size:12px;font-weight:700}
+.cmr .kup{color:#2E8B57}.cmr .kdn{color:#C2403A}.cmr .keq{color:var(--mut)}.cmr .knew{color:#3F7FD0}
+.cmc{margin-top:8px;font-size:12px}
+.lc .cmr p{margin:0}
+.lb.wait button{opacity:.4;pointer-events:none}
+#loot .lb{margin-top:34px;gap:22px}
+#loot .lb button{padding:15px}
 .lb .dg{border-color:var(--seal);color:var(--seal)}
 .lb .dg.arm{background:var(--seal);color:#fff}
 .slot{font-family:inherit}
@@ -227,7 +240,7 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></symbol>
 </defs></svg>
 <div class="app">
-  <div class="cr"><button class="cog" id="cog" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+  <div class="cmr"><button class="cog" id="cog" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button></div>
   <div class="top">
     <div class="hp"><div class="hpt" id="hpt"></div><div class="bar" role="progressbar" aria-label="Здоровье"><i id="hpf"></i></div></div>
     <div class="wv"><span id="wv">Уровень 1</span><small id="wl"></small><small id="gold"></small></div>
@@ -236,7 +249,7 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
   <section id="p1">
   <div class="stage" id="stage" aria-label="Поле боя: проводите пальцем влево и вправо, чтобы бить зомби">
     <div class="combo" id="combo"></div>
-    <div class="hint" id="hint">Взмахните пальцем влево или вправо, чтобы ударить</div>
+    <div class="hint" id="hint">Тапайте по левой или правой стороне, чтобы ударить</div>
     <div class="hw"><svg id="hero" class="r" viewBox="0 0 100 140">
       <ellipse cx="50" cy="136" rx="24" ry="4" fill="#000" opacity=".25"/>
       <g id="legs" fill="#2A3A31"><rect class="pn" x="41" y="94" width="9" height="34" rx="4"/><rect class="pn" x="50" y="94" width="9" height="34" rx="4"/><rect class="bt" x="38" y="124" width="14" height="11" rx="4"/><rect class="bt" x="49" y="124" width="15" height="11" rx="4"/><rect x="38" y="131" width="14" height="4" rx="2" fill="#000" opacity=".35"/><rect x="49" y="131" width="15" height="4" rx="2" fill="#000" opacity=".35"/></g>
@@ -317,10 +330,8 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 </div>
 
 <div class="loot" id="loot" role="dialog" aria-modal="true" aria-label="Новый предмет">
-  <div class="lh">↑ Свайп вверх: надеть</div>
   <div class="lc" id="lc"></div>
-  <div class="lh">↓ Свайп вниз: продать</div>
-  <div class="lb"><button class="pri" id="leq">Надеть</button><button id="lsell"></button></div>
+  <div class="lb wait" id="llb"><button class="pri" id="leq">Надеть</button><button id="lsell"></button></div>
 </div>
 
 <script>
@@ -505,16 +516,20 @@ function ambience(host){
 }
 forest($('#stage'));forest($('#hs'));ambience($('#stage'));ambience($('#hs'));
 $('#stage').insertAdjacentHTML('beforeend','<div class="vig" id="vig"></div>');
-/* лут: игра на паузе, свайп вверх надевает, свайп вниз продаёт */
-let loot=null;
+/* лут: игра на паузе; кнопки внизу, первую секунду они заблокированы, чтобы случайно не нажать во время боя */
+let loot=null,lootT=0;
 const price=it=>Math.max(1,Math.round(score(it)*(1+it.r*.5)*.8));
 function showLoot(it){
   loot=it;const lc=$('#lc');lc.style.cssText=`--rc:${RC[it.r]};--rg:${RC[it.r]}99`;lc.className='lc r'+it.r;const cur=S.eq[it.slot];
   const keys=[...new Set([...Object.keys(it.s),...(cur?Object.keys(cur.s):[])])];
-  const lines=keys.map(k=>{const v=it.s[k]||0,d=v-(cur?cur.s[k]||0:0);
-    return `+${v} ${L[k]}`+(cur&&d?` <span class="${d>0?'u':'d'}">(${d>0?'+':''}${d})</span>`:'')}).join('<br>');
-  $('#lc').innerHTML=`<div class="big">${IC[it.slot]}</div><h3 style="color:${RC[it.r]}">${it.n}</h3><div class="rib" style="background:${RC[it.r]}">${RN[it.r]}</div><div class="m">${SN[it.slot]}, ур. ${it.l||1}</div><p>${lines}</p><div class="m">${cur?'Сейчас надето: '+cur.n+' (заменённая вещь будет продана)':'Этот слот пока пуст'}</div>`;
+  const LS={dmg:'Урон',hp:'Здоровье',def:'Защита %',dodge:'Уклон %',crit:'Крит %',luck:'Удача',heal:'Лечение за убийство',slow:'Замедление зомби %'};
+  const ds=score(it)-score(cur),vd='k'+(!cur?'new':ds>0.001?'up':ds<-0.001?'dn':'eq');
+  const VT={knew:'Слот пуст: вещь точно пригодится',kup:'Лучше, чем сейчас',kdn:'Слабее, чем сейчас',keq:'Примерно такая же'},VA={knew:'＋',kup:'▲',kdn:'▼',keq:'＝'};
+  const rows=keys.map(k=>{const nv=it.s[k]||0,cv=cur?cur.s[k]||0:0,d=nv-cv,c='k'+(!cur?'new':d>0?'up':d<0?'dn':'eq');
+    return `<div class="cmr"><span class="cmn">${LS[k]||k}</span><span class="cmv">${cur?cv:'—'}</span><span class="cma ${c}">${!cur?'＋':d>0?'▲':d<0?'▼':'＝'}</span><b class="${c}">${nv}</b><i class="${c}">${cur&&d?(d>0?'+':'')+d:''}</i></div>`}).join('');
+  $('#lc').innerHTML=`<div class="verd ${vd}"><span>${VA[vd]}</span>${VT[vd]}</div><div class="big">${IC[it.slot]}</div><h3 style="color:${RC[it.r]}">${it.n}</h3><div class="rib" style="background:${RC[it.r]}">${RN[it.r]}</div><div class="m">${SN[it.slot]}, ур. ${it.l||1}</div><div class="cmh"><span></span><span>Сейчас</span><span></span><span>Новая</span><span></span></div>${rows}<div class="m cmc">${cur?'Сейчас надето: '+cur.n+'. При замене старая вещь будет продана.':'Этот слот пока пуст.'}</div>`;
   $('#lsell').innerHTML='Продать за '+price(it)+' '+COIN;
+  const lb=$('#llb');lb.classList.add('wait');clearTimeout(lootT);lootT=setTimeout(()=>lb.classList.remove('wait'),1000);
   $('#loot').classList.add('open');hap(it.r>=3?'heavy':'medium');sfx.drop(it.r);
 }
 function resolve(act){
@@ -525,10 +540,7 @@ function resolve(act){
   }else{S.gold+=price(it);sfx.coin();say('Продано: '+it.n+', +'+price(it)+' золота.')}
   hap('light');save();renderUI();
 }
-const lo=$('#loot');let ly=null;
-lo.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ly=e.clientY;lo.setPointerCapture(e.pointerId)});
-lo.addEventListener('pointermove',e=>{if(ly===null)return;const d=e.clientY-ly;if(Math.abs(d)>=50){ly=null;resolve(d<0?'eq':'sell')}});
-lo.addEventListener('pointerup',()=>{ly=null});
+
 /* надетая вещь: нажать на слот в «Герой» -> продать или выбросить */
 let cur=null,armed=false;
 function openItem(k){
@@ -552,8 +564,8 @@ $('#idrop').onclick=()=>{if(!armed){armed=true;const d=$('#idrop');d.textContent
 $('#iclose').onclick=closeItem;
 $('#itm').addEventListener('pointerdown',e=>{if(e.target===$('#itm'))closeItem()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeItem()});
-$('#leq').onclick=()=>resolve('eq');$('#lsell').onclick=()=>resolve('sell');
-window.addEventListener('keydown',e=>{if(e.key==='ArrowUp')resolve('eq');if(e.key==='ArrowDown')resolve('sell')});
+const lootOk=()=>!$('#llb').classList.contains('wait');
+$('#leq').onclick=()=>{if(lootOk())resolve('eq')};$('#lsell').onclick=()=>{if(lootOk())resolve('sell')};
 /* рейтинг игроков: данные хранятся в Supabase (файл leaderboard.sql), игра общается с ним через две функции */
 const BOARD_URL='https://fsbfdjqzgtcsffnfgxle.supabase.co',BOARD_KEY='sb_publishable_IruVvq__1DjwyQThsvEEog_uXWf-hrA';
 const TGU=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
@@ -844,11 +856,8 @@ function strike(dir){
   if(t.hp<=0)kill(t);else sfx.zhurt(t.ti,t.boss);
 }
 let ax=null;
-/* один взмах пальцем = один удар. Держать палец не нужно: ударили, подняли палец, снова взмахнули */
-const SW=22;let swd={};
-stage.addEventListener('pointerdown',e=>{swd[e.pointerId]={x:e.clientX,done:false}});
-stage.addEventListener('pointermove',e=>{const g=swd[e.pointerId];if(!g||g.done)return;const d=e.clientX-g.x;if(Math.abs(d)>=SW){g.done=true;strike(d>0?'r':'l')}});
-const swEnd=e=>{delete swd[e.pointerId]};stage.addEventListener('pointerup',swEnd);stage.addEventListener('pointercancel',swEnd);
+/* тап по левой половине экрана бьёт влево, по правой вправо; каждое касание = один удар */
+stage.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect();strike(e.clientX<r.left+r.width/2?'l':'r')});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')strike('l');if(e.key==='ArrowRight')strike('r')});
 
 let last=0;
