@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Zombie Tap</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#E6EEE0;--surf:#F6F9F2;--ink:#1D2B22;--mut:#5B6B60;--bam:#3C7A4E;--gold:#C98F0A;--seal:#C2403A;--line:#C9D6C4;--s1:#8FCBEF;--s2:#DDF1E6;--sun:#FFE9A0;--gr:#5A8A4B;--cl:rgba(255,255,255,.85);--fg:rgba(255,255,255,.55);--f1:#8DBB9B;--f2:#5C9470;--f3:#3A6E50;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A14;--surf:#17241C;--ink:#E4EEE2;--mut:#8FA196;--bam:#5FB07A;--gold:#F0BF45;--seal:#E0635C;--line:#26382C;--s1:#0A1730;--s2:#27455A;--sun:#E6EDF7;--gr:#1B3322;--cl:rgba(255,255,255,.08);--fg:rgba(140,175,200,.2);--f1:#1F3D31;--f2:#163126;--f3:#0E2118;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101A14;--surf:#17241C;--ink:#E4EEE2;--mut:#8FA196;--bam:#5FB07A;--gold:#F0BF45;--seal:#E0635C;--line:#26382C;--s1:#0A1730;--s2:#27455A;--sun:#E6EDF7;--gr:#1B3322;--cl:rgba(255,255,255,.08);--fg:rgba(140,175,200,.2);--f1:#1F3D31;--f2:#163126;--f3:#0E2118;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,a,.tabs,.tabs *,[role=button],input,label,.seg *{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-touch-callout:none}
+input,textarea{font-size:16px}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Manrope,system-ui,sans-serif}
 .app{max-width:480px;margin:0 auto;padding:12px 14px calc(84px + env(safe-area-inset-bottom,0px));min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
@@ -1072,6 +1075,8 @@ window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')strike('l');if(e.ke
 
 
 /* авто-режим для слабых телефонов: если кадры долго идут медленнее ~28 мс, включаем облегчённую графику */
+/* iPhone: запрет увеличения страницы щипком и двойным касанием */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let LITE=false;
 function setLite(){if(LITE)return;LITE=true;document.body.classList.add('lite')}
 try{if((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))setLite()}catch(e){}
