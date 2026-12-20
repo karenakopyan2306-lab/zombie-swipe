@@ -147,7 +147,8 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 #chl{height:calc(var(--vh,100svh) - 300px);min-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--surf);display:flex;flex-direction:column;gap:6px}
 .cm{align-self:flex-start;max-width:86%;padding:6px 10px;border-radius:12px 12px 12px 4px;background:var(--bg);border:1px solid var(--line);word-break:break-word;overflow-wrap:anywhere}
 .cm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:var(--bam);border-color:var(--bam);color:#fff}
-.cm b{display:block;font-size:12px;color:var(--bam)}.cm.me b{display:none}
+.cm b{display:block;font-size:12px;color:var(--bam)}.cm b em{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--mut);font:700 10px Manrope,system-ui,sans-serif;font-style:normal;vertical-align:1px}
+.cm.me b{color:rgba(255,255,255,.9)}.cm.me b em{background:rgba(255,255,255,.2);color:#fff}
 .cm small{margin-left:8px;color:var(--mut);font-size:10px;float:right;padding-top:4px}.cm.me small{color:rgba(255,255,255,.75)}
 #chf{display:flex;gap:8px;margin-top:8px}
 #chi{flex:1;min-width:0;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);font:500 16px Manrope,system-ui,sans-serif}
@@ -656,7 +657,7 @@ function renderChat(){
   const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   let h='';
   if(!cmsgs.length)h=`<div class="lk" style="margin:auto">${cinit?'Пока тут тихо. Напишите первым!':(cerr?'Не удалось загрузить чат. Проверьте интернет.':'Загружаем чат…')}</div>`;
-  else h=cmsgs.map(m=>`<div class="cm${m.me?' me':''}"><b>${esc(m.name)}</b>${esc(m.text)}<small>${hhmm(m.at)}</small></div>`).join('');
+  else h=cmsgs.map(m=>`<div class="cm${m.me?' me':''}"><b>${esc(m.name)}<em>Герой ${Number(m.hero)||1} · Ур. ${Number(m.best)||1}</em></b>${esc(m.text)}<small>${hhmm(m.at)}</small></div>`).join('');
   el.innerHTML=h;
   if(near||!cmsgs.length)el.scrollTop=el.scrollHeight;
 }
