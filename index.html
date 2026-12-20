@@ -75,6 +75,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cmr .kup{color:#2E8B57}.cmr .kdn{color:#C2403A}.cmr .keq{color:var(--mut)}.cmr .knew{color:#3F7FD0}
 .cmc{margin-top:8px;font-size:12px}
 .lc .cmr p{margin:0}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 6px}
+.dd{padding:6px 2px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:11px;color:var(--mut)}
+.dd b{display:block;font:700 13px Unbounded,system-ui,sans-serif;color:var(--ink);margin-top:2px}
+.dd.done{opacity:.55}.dd.done b{text-decoration:line-through}
+.dd.now{border-color:var(--gold);background:rgba(240,191,69,.2);box-shadow:0 0 10px rgba(240,191,69,.5)}
+.dd.dbig{border-color:var(--gold)}
 .lb.wait button{opacity:.4;pointer-events:none}
 #loot .lb{margin-top:34px;gap:22px}
 #loot .lb button{padding:15px}
@@ -164,6 +170,12 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .cr{display:flex;margin:-2px 0 4px}
 .cog{width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--line);border-radius:50%;background:var(--surf);color:var(--mut);font-size:20px;cursor:pointer;padding:0}
 .cog:active{background:var(--line)}
+.cr{gap:8px}
+#ibtn{position:relative;color:var(--bam)}#ibtn .dot{display:none;position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--seal);border:2px solid var(--bg)}#ibtn.rdy .dot{display:block}
+#dbtn{position:relative;color:var(--gold)}#dbtn .dot{display:none;position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--seal);border:2px solid var(--bg)}
+#dbtn.rdy{border-color:var(--gold);animation:dpulse 1.6s ease-in-out infinite}#dbtn.rdy .dot{display:block}
+@keyframes dpulse{50%{box-shadow:0 0 0 6px rgba(240,191,69,.3)}}
+@media (prefers-reduced-motion:reduce){#dbtn.rdy{animation:none}}
 .nmc .tg{margin-bottom:10px;background:var(--surf);color:var(--ink);border-color:var(--line)}
 .nmc .dgr{border-color:var(--seal);background:none;color:var(--seal)}
 .nmc .dgr.arm{background:var(--seal);color:#fff}
@@ -230,6 +242,8 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#F0BF45" stroke="#C98F0A"/><circle cx="12" cy="12" r="5" stroke="#C98F0A" stroke-width="1.6"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 20 9.8c0 5.7-8 10.7-8 10.7z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-fight" viewBox="0 0 24 24"><path d="M4 20L15 9M13 7l4-3 3 3-3 4M20 20L9 9M11 7L7 4 4 7l3 4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8C10 8 8 7 8 5.5S10 3 12 8zM12 8c2 0 4-1 4-2.5S14 3 12 8z"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
 <symbol id="i-hero" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
@@ -240,7 +254,7 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></symbol>
 </defs></svg>
 <div class="app">
-  <div class="cmr"><button class="cog" id="cog" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+  <div class="cr"><button class="cog" id="cog" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button><button class="cog" id="dbtn" aria-label="Ежедневная награда"><svg class="ic"><use href="#i-gift"/></svg><i class="dot"></i></button><button class="cog" id="ibtn" aria-label="Позвать друга"><svg class="ic"><use href="#i-users"/></svg><i class="dot"></i></button></div>
   <div class="top">
     <div class="hp"><div class="hpt" id="hpt"></div><div class="bar" role="progressbar" aria-label="Здоровье"><i id="hpf"></i></div></div>
     <div class="wv"><span id="wv">Уровень 1</span><small id="wl"></small><small id="gold"></small></div>
@@ -327,6 +341,16 @@ body.fight .stats.mini{margin:6px 0 0;flex:none}
 <div class="loot" id="itm" role="dialog" aria-modal="true" aria-label="Надетая вещь">
   <div class="lc" id="ilc"></div>
   <div class="lb"><button id="isell"></button><button id="idrop">Выбросить</button><button id="iclose">Назад</button></div>
+</div>
+
+<div class="loot" id="dly" role="dialog" aria-modal="true" aria-label="Ежедневная награда">
+  <div class="lc" id="dlc" style="--rc:#C98F0A;--rg:#F0BF4488"></div>
+  <div class="lb wait" id="dlb"><button class="pri" id="dok">Забрать</button></div>
+</div>
+
+<div class="loot" id="inv" role="dialog" aria-modal="true" aria-label="Позвать друга">
+  <div class="lc" id="ilk" style="--rc:#3C7A4E;--rg:#5FB07A66"></div>
+  <div class="lb"><button class="pri" id="ishare">Отправить другу</button><button id="icopy">Скопировать ссылку</button><button id="iclose2">Закрыть</button></div>
 </div>
 
 <div class="loot" id="loot" role="dialog" aria-modal="true" aria-label="Новый предмет">
@@ -416,8 +440,8 @@ document.addEventListener('visibilitychange',()=>{const c=SND.ctx;if(!c||c.start
 
 
 const KEY='dodzyo-v2';
-let S={wave:1,best:1,nid:1,gold:0,str:0,vit:0,pity:0,name:'',eq:{}};
-try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={wave:o.wave||1,best:o.best||o.wave||1,nid:o.nid||1,gold:o.gold||0,str:o.str||0,vit:o.vit||0,pity:o.pity||0,name:typeof o.name==='string'?o.name:'',eq:o.eq||{}}}}catch(e){}
+let S={wave:1,best:1,nid:1,gold:0,str:0,vit:0,pity:0,name:'',eq:{},dr:null,rf:0};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={wave:o.wave||1,best:o.best||o.wave||1,nid:o.nid||1,gold:o.gold||0,str:o.str||0,vit:o.vit||0,pity:o.pity||0,name:typeof o.name==='string'?o.name:'',eq:o.eq||{},dr:o.dr&&typeof o.dr.d==='number'?{d:o.dr.d,s:o.dr.s||1}:null,rf:o.rf?1:0}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 setInterval(save,3000);document.addEventListener('visibilitychange',save);
 
@@ -722,7 +746,7 @@ function submitName(){
   const v=cleanName($('#nmi').value);
   if(v.length<2){$('#nme').textContent='Имя должно быть от 2 до 16 символов.';return}
   const first=!S.name;S.name=v;save();closeName();renderUI();sent.t=0;syncScore(true);
-  say(first?'Добро пожаловать, '+v+'!':'Имя сохранено.');
+  say(first?'Добро пожаловать, '+v+'!':'Имя сохранено.');if(first){setTimeout(maybeDaily,900);setTimeout(claimRef,2500)}
 }
 $('#nmok').onclick=submitName;
 $('#nmcx').onclick=closeName;
@@ -734,7 +758,7 @@ let rsArm=false;
 function openSet(){if(naming||loot||cur)return;naming=true;rsArm=false;const b=$('#strs');b.textContent='Начать игру с начала';b.className='dgr';sndLabel();$('#sto').classList.add('open')}
 function closeSet(){naming=false;$('#sto').classList.remove('open')}
 function resetGame(){
-  S={wave:1,best:1,nid:S.nid,gold:0,str:0,vit:0,pity:0,name:S.name,eq:{}};
+  S={wave:1,best:1,nid:S.nid,gold:0,str:0,vit:0,pity:0,name:S.name,eq:{},dr:S.dr,rf:S.rf};
   zs.forEach(z=>z.el.remove());zs=[];combo=0;calc();hp=ST.hp;
   closeSet();startWave();save();renderUI();say('Игра начата с начала.');
 }
@@ -883,6 +907,103 @@ SLOTS.forEach(k=>{const it=S.eq[k];if(it&&it.v!==undefined){it.n=NAMES[k][it.r];
 S.wave=S.best;calc();hp=Math.min(hp,ST.hp);
 renderUI();startWave();requestAnimationFrame(loop);
 if(!S.name)openName(false);
+
+/* ежедневная награда: раз в сутки, серия дней до 7 увеличивает награду, пропуск дня обнуляет серию */
+const DMULT=[1,1.3,1.7,2.2,3,4,6];
+const dayNum=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const dAmt=i=>Math.round((40+S.best*8)*DMULT[i]);
+let dNext=null,dT=0;
+function dailyState(){
+  const t=dayNum(),r=S.dr;
+  if(r&&r.d>=t)return null;
+  const streak=r&&r.d===t-1?r.s+1:1;
+  return{t,streak,i:(streak-1)%7};
+}
+function dailyBtn(){$('#dbtn').classList.toggle('rdy',!!S.name&&!!dailyState())}
+function showDaily(manual){
+  if(!S.name||loot||naming||cur)return;
+  const d=dailyState();
+  if(!d&&!manual)return;
+  const r=S.dr,got=!d;                                   /* got: награда за сегодня уже получена */
+  const streak=got?r.s:d.streak,idx=(streak-1)%7;
+  dNext=got?null:d;naming=true;
+  const days=DMULT.map((m,i)=>`<div class="dd${i<idx||(got&&i===idx)?' done':''}${!got&&i===idx?' now':''}${i===6?' dbig':''}"><small>День ${i+1}</small><b>${dAmt(i)}</b></div>`).join('');
+  const nm=n=>n+' '+(n%10===1&&n!==11?'день':(n%10>=2&&n%10<=4&&(n<10||n>20)?'дня':'дней'));
+  $('#dlc').innerHTML=`<div class="big">${COIN}</div><h3>Ежедневная награда</h3><div class="m">${streak>1?'Серия: '+nm(streak)+' подряд!':'Заходите каждый день: серия увеличивает награду.'}</div><div class="dgrid">${days}</div>${got?'<p>Сегодняшняя награда уже получена.<br>Следующая будет завтра.</p>':`<p>Сегодня: <b>+${dAmt(idx)}</b> ${COIN}</p>`}<div class="m">Пропустите день, и серия начнётся заново.</div>`;
+  $('#dok').textContent=got?'Закрыть':'Забрать';
+  const lb=$('#dlb');clearTimeout(dT);
+  if(got)lb.classList.remove('wait');else{lb.classList.add('wait');dT=setTimeout(()=>lb.classList.remove('wait'),700)}
+  $('#dly').classList.add('open');if(!got)sfx.chime();
+}
+const maybeDaily=()=>{dailyBtn();showDaily(false)};
+$('#dok').onclick=()=>{
+  if($('#dlb').classList.contains('wait'))return;
+  if(!dNext){naming=false;$('#dly').classList.remove('open');return}
+  const d=dNext,amt=dAmt(d.i);dNext=null;
+  S.gold+=amt;S.dr={d:d.t,s:d.streak};naming=false;$('#dly').classList.remove('open');
+  sfx.coin();save();renderUI();dailyBtn();say('Награда получена: +'+amt+' золота.');
+};
+$('#dbtn').onclick=()=>showDaily(true);
+
+/* приглашение друзей (файл referrals.sql): ссылка вида t.me/ZombieSwipeBot?startapp=r<номер>.
+   Друг получает RF_IN золота сразу, пригласивший RF_OUT за каждого друга, дошедшего до 3 уровня */
+const RF_IN=200,RF_OUT=300,BOT='ZombieSwipeBot';
+const refLink=()=>TGU?`https://t.me/${BOT}?startapp=r${TGU.id}`:'';
+let rinfo=null;
+async function post(fn,body){
+  try{return await rpc(fn,body)}catch(e){if(!(e instanceof TypeError))throw e;return await rpcForm(fn,body)}
+}
+async function claimRef(){
+  const sp=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
+  if(!sp||!TGU||!S.name||S.rf)return;
+  const m=/^r(\d{1,15})$/.exec(sp);if(!m)return;
+  try{
+    await syncScore(true);
+    const r=await post('ref_claim',{p_id:TGU.id,p_ref:+m[1]});
+    if(r&&r.ok){S.gold+=RF_IN;S.rf=1;save();renderUI();sfx.coin();say('Бонус за приглашение: +'+RF_IN+' золота!')}
+    else if(r&&['self','old','dup','noinviter','full'].includes(r.err)){S.rf=1;save()}
+  }catch(e){}
+}
+async function refreshRef(){
+  if(!TGU)return;
+  try{rinfo=await rpcGet('ref_status',{p_id:TGU.id});$('#ibtn').classList.toggle('rdy',!!(rinfo&&rinfo.ready>0))}catch(e){}
+}
+function drawInvite(msg){
+  const link=refLink(),n=rinfo?rinfo.invited:0,rd=rinfo?rinfo.ready:0;
+  $('#ilk').innerHTML=`<div class="big">${'<svg class="ic"><use href="#i-users"/></svg>'}</div><h3>Позови друга</h3><p>Друг получит <b>+${RF_IN}</b> ${COIN} сразу, а вы <b>+${RF_OUT}</b> ${COIN} за каждого, кто дойдёт до 3 уровня.</p>
+  <div class="m">${TGU?`Приглашено: ${n}${rd?' · ждёт награды: '+rd:''}`:'Откройте игру через бота, чтобы получить ссылку.'}</div>
+  ${rd?`<button class="up" id="icol" style="margin-top:10px;justify-content:center"><b>Забрать +${rd*RF_OUT}</b></button>`:''}
+  <div class="m" style="margin-top:8px;word-break:break-all">${esc(link)}</div>${msg?`<div class="m u">${esc(msg)}</div>`:''}`;
+  const c=$('#icol');if(c)c.onclick=async()=>{
+    c.disabled=true;
+    try{const r=await post('ref_collect',{p_id:TGU.id});
+      if(r&&r.ok&&r.count>0){S.gold+=r.count*RF_OUT;save();renderUI();sfx.coin();say('Награда за друзей: +'+r.count*RF_OUT+' золота.')}
+      await refreshRef();drawInvite(r&&r.count>0?'Награда получена!':'')}
+    catch(e){drawInvite('Не удалось забрать. Попробуйте ещё раз.')}
+  };
+}
+function openInvite(){
+  if(loot||naming||cur)return;
+  naming=true;drawInvite('');$('#inv').classList.add('open');
+  refreshRef().then(()=>{if($('#inv').classList.contains('open'))drawInvite('')});
+}
+function closeInvite(){naming=false;$('#inv').classList.remove('open')}
+$('#ibtn').onclick=openInvite;$('#iclose2').onclick=closeInvite;
+$('#inv').addEventListener('pointerdown',e=>{if(e.target===$('#inv'))closeInvite()});
+$('#ishare').onclick=()=>{
+  const l=refLink();if(!l)return;
+  const url='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent('Играй со мной в Зомби-свайп! Получишь '+RF_IN+' золота за вход.');
+  try{if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}
+};
+$('#icopy').onclick=async()=>{
+  const l=refLink();if(!l)return;
+  try{await navigator.clipboard.writeText(l);drawInvite('Ссылка скопирована.')}catch(e){drawInvite('Скопируйте ссылку вручную.')}
+};
+setTimeout(()=>{claimRef();refreshRef()},1500);
+setInterval(refreshRef,120000);
+setTimeout(maybeDaily,600);
+setInterval(maybeDaily,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeDaily()});
 </script>
 </body>
 </html>
