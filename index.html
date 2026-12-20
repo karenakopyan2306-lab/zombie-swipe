@@ -413,6 +413,11 @@ body.lite .z svg{animation-duration:.7s}
   <div class="lb wait" id="dlb"><button class="pri" id="dok">Забрать</button></div>
 </div>
 
+<div class="loot" id="nxt" role="dialog" aria-modal="true" aria-label="Уровень пройден">
+  <div class="lc" id="nxc" style="--rc:#3C7A4E;--rg:#5FB07A66"></div>
+  <div class="lb wait" id="nxb"><button class="pri" id="nxok">Следующий уровень</button></div>
+</div>
+
 <div class="loot" id="inv" role="dialog" aria-modal="true" aria-label="Позвать друга">
   <div class="lc" id="ilk" style="--rc:#3C7A4E;--rg:#5FB07A66"></div>
   <div class="lb"><button class="pri" id="ishare">Отправить другу</button><button id="icopy">Скопировать ссылку</button><button id="iclose2">Закрыть</button></div>
@@ -686,7 +691,7 @@ function renderHP(){
 }
 function renderWave(){
   $('#wv').textContent='Уровень '+S.wave;
-  $('#wl').textContent=W.brk>0?'передышка':'осталось '+(W.total-W.killed);$('#lpf').style.width=(W.total?W.killed/W.total*100:0)+'%';
+  $('#wl').textContent=W.wait?'пройден':W.brk>0?'передышка':'осталось '+(W.total-W.killed);$('#lpf').style.width=(W.total?W.killed/W.total*100:0)+'%';
 }
 function renderUI(){
   calc();look();renderHP();
@@ -1083,7 +1088,7 @@ function die(){zs.forEach(z=>z.el.remove());zs=[];hp=ST.hp;say('Вы пали. �
 function kill(z){
   z.el.classList.add('dying');setTimeout(()=>z.el.remove(),320);zs.splice(zs.indexOf(z),1);W.killed++;burst(zx(z),z.y+40,z.boss?18:8,ZT[z.ti].c,70,6);fxDeath(z);sfx.zdie(z);if(z.boss){shake('sh2');banner('Босс повержен','gold');confetti(30)}
   if(ST.heal){hp=Math.min(ST.hp,hp+ST.heal);renderHP()}
-  const gg=2+Math.floor(S.wave/3);S.gold+=gg;S.pity=(S.pity||0)+1;burst(zx(z),z.y+40,Math.min(8,2+gg),'#F0BF45',60,5);pop(COIN+' '+gg,zx(z),'g');sfx.coin(.15);
+  const gg=2+Math.floor(S.wave/3);S.gold+=gg;W.gold=(W.gold||0)+gg;S.pity=(S.pity||0)+1;burst(zx(z),z.y+40,Math.min(8,2+gg),'#F0BF45',60,5);pop(COIN+' '+gg,zx(z),'g');sfx.coin(.15);
   const ch=(DROP+S.pity*PITY+(z.tank?.1:0))*(1+Math.min(ST.luck,200)/200);
   setGold();
   if(z.boss||Math.random()<ch){S.pity=0;const it=mk(rnd(SLOTS),S.wave,ST.luck+(z.boss?150:0));fxDrop(zx(z),z.y+46,RC[it.r],it.r);showLoot(it)}
@@ -1137,6 +1142,7 @@ function loop(ts){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(loot||naming||cur||tab!=='fight')return;
+  if(W.wait)return;
   if(W.brk>0){W.brk-=dt;if(W.brk<=0)startWave();return}
   if(W.spawned<W.total){W.t-=dt;if(W.t<=0){spawn();W.t=Math.max(.8,1.8-S.wave*.04)}}
   const h=half();
@@ -1148,7 +1154,7 @@ function loop(ts){
   }
   /* если герой пал, уровень не засчитываем: die() уже очистил поле и запустил повтор */
   if(W.brk>0)return;
-  if(W.spawned===W.total&&!zs.length){if(S.wave===S.best){S.best++;S.wave++}hp=ST.hp;say('Уровень пройден. Здоровье восстановлено.');banner('Уровень пройден!','ok');sfx.win();confetti(38);fxFlash('#FFF3B0');fxRing(half(),90,'#4CAF7A',6,.7);fxRing(half(),90,'#F0BF45',9,.9);save();W.brk=1.5;renderHP();renderWave()}
+  if(W.spawned===W.total&&!zs.length){const doneLv=S.wave,newBest=S.wave===S.best;if(newBest){S.best++;S.wave++}hp=ST.hp;say('Уровень пройден. Здоровье восстановлено.');sfx.win();confetti(38);fxFlash('#FFF3B0');fxRing(half(),90,'#4CAF7A',6,.7);fxRing(half(),90,'#F0BF45',9,.9);save();W.brk=0;W.wait=1;renderHP();renderWave();setTimeout(()=>winModal(doneLv,newBest),1100)}
 }
 
 if(S.eq.t){S.gold+=price(S.eq.t);delete S.eq.t}
@@ -1191,6 +1197,23 @@ $('#dok').onclick=()=>{
   const d=dNext,amt=dAmt(d.i);dNext=null;
   S.gold+=amt;S.dr={d:d.t,s:d.streak};naming=false;$('#dly').classList.remove('open');
   sfx.coin();save();renderUI();dailyBtn();say('Награда получена: +'+amt+' золота.');
+};
+
+/* после победы игра стоит на паузе, пока игрок сам не нажмёт «Следующий уровень» */
+let nxT=0;
+function winModal(lv,isNew){
+  if(!W.wait)return;
+  if(loot||cur){setTimeout(()=>winModal(lv,isNew),400);return}
+  naming=true;
+  const boss=S.wave%10===0,g=W.gold||0;
+  $('#nxc').innerHTML=`<div class="big">${COIN}</div><h3>Уровень ${lv} пройден!</h3><div class="m">Золото за уровень: <b>+${g}</b> ${COIN}</div><p>Здоровье восстановлено.${isNew?'':' Вы проходите уже открытый уровень.'}</p>${boss?'<p style="color:var(--seal);font-weight:800">Впереди босс!</p>':''}`;
+  $('#nxok').textContent=(isNew?'Уровень ':'Играть уровень ')+S.wave+' →';
+  const lb=$('#nxb');clearTimeout(nxT);lb.classList.add('wait');nxT=setTimeout(()=>lb.classList.remove('wait'),900);
+  $('#nxt').classList.add('open');
+}
+$('#nxok').onclick=()=>{
+  if($('#nxb').classList.contains('wait')||!W.wait)return;
+  $('#nxt').classList.remove('open');naming=false;W.wait=0;sfx.tick();startWave();
 };
 $('#dbtn').onclick=()=>showDaily(true);
 
