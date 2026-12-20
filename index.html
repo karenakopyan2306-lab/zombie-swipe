@@ -27,7 +27,7 @@ section[hidden]{display:none!important}
 .stage,.hs{position:relative;border-radius:20px;border:2px solid var(--line);background:linear-gradient(var(--s1),var(--s2));overflow:hidden;user-select:none;-webkit-user-select:none}
 .stage{flex:1;min-height:380px;margin-top:12px;touch-action:none;cursor:grab}
 .hs{height:300px;margin-top:12px}
-.stage::before,.hs::before{content:"";position:absolute;top:7%;right:12%;width:54px;height:54px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px var(--sun)}
+.stage::before,.hs::before,.bgs::before{content:"";position:absolute;top:7%;right:12%;width:54px;height:54px;border-radius:50%;background:var(--sun);box-shadow:0 0 40px var(--sun)}
 .forest{position:absolute;left:0;right:0;bottom:50px;width:100%;height:62%;pointer-events:none}
 .stage::after,.hs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--gr);z-index:0}
 .hw{position:absolute;left:50%;bottom:24px;margin-left:-62px;width:124px;z-index:2}
@@ -150,9 +150,9 @@ button{transition:transform .08s}button:active{transform:scale(.97)}
 .tod-n .star{opacity:.9;animation:twk 2.4s ease-in-out infinite alternate}
 @keyframes twk{from{opacity:.25}to{opacity:1}}
 .tod-n .cld{opacity:.5}
-.stage.tod-s,.hs.tod-s{--s1:#4F5DA8;--s2:#FFB27A;--sun:#FFD08A;--m:#8E6C95;--f1:#7A5C7A;--f2:#55466B;--f3:#2F2A45;--gr:#46663F;--cl:rgba(255,206,180,.85);--fg:rgba(255,190,160,.35)}
-.stage.tod-n,.hs.tod-n{--s1:#070F26;--s2:#1D3556;--sun:#E6EDF7;--m:#1A3A4C;--f1:#1C3A33;--f2:#132D26;--f3:#0B1F19;--gr:#17301E;--cl:rgba(255,255,255,.1);--fg:rgba(140,175,200,.22)}
-.tod-n::before{background:radial-gradient(circle at 36% 38%,#fff 0,#E6EDF7 55%,#C5D0E0 100%)!important}
+.stage.tod-s,.hs.tod-s,.bgs.tod-s{--s1:#4F5DA8;--s2:#FFB27A;--sun:#FFD08A;--m:#8E6C95;--f1:#7A5C7A;--f2:#55466B;--f3:#2F2A45;--gr:#46663F;--cl:rgba(255,206,180,.85);--fg:rgba(255,190,160,.35)}
+.stage.tod-n,.hs.tod-n,.bgs.tod-n{--s1:#070F26;--s2:#1D3556;--sun:#E6EDF7;--m:#1A3A4C;--f1:#1C3A33;--f2:#132D26;--f3:#0B1F19;--gr:#17301E;--cl:rgba(255,255,255,.1);--fg:rgba(140,175,200,.22)}
+.tod-n::before,.bgs.tod-n::before{background:radial-gradient(circle at 36% 38%,#fff 0,#E6EDF7 55%,#C5D0E0 100%)!important}
 .stage.boss{--cl:rgba(255,120,110,.16);--m:#4A1F28;--s1:#2A0B14;--s2:#6B1F27;--sun:#FF6A55;--f1:#4A1F28;--f2:#34151E;--f3:#220D14;--gr:#2A1517;--fg:rgba(255,90,70,.18)}
 .fog{position:absolute;left:-30%;width:160%;height:90px;bottom:48px;background:radial-gradient(ellipse at center,var(--fg) 0,transparent 70%);animation:drift 22s ease-in-out infinite alternate;pointer-events:none}
 .fog.f2{bottom:72px;height:70px;animation-duration:30s;animation-direction:alternate-reverse}
@@ -280,9 +280,23 @@ body.lite .zl,body.lite .za,body.lite .tail,body.lite .hw,body.lite .myth{animat
 body.lite .slash{filter:none}
 body.lite .fxr,body.lite .fxsoul{box-shadow:none}
 body.lite .z svg{animation-duration:.7s}
+/* общий фон приложения: небо, горы и лес за шапкой и вкладками «Рейтинг» и «Чат» */
+.bgs{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--s1),var(--s2))}
+.bgs::before{top:calc(17% + env(safe-area-inset-top,0px));right:12%}
+.bgs .forest{bottom:0;height:44%}
+.bgs .mtn{bottom:30%;height:18%}
+.bgs .grass{bottom:0;z-index:1}
+.bgs .cld{z-index:0}
+.app{position:relative;z-index:1}
+.top{background:color-mix(in srgb,var(--surf) 82%,transparent);padding:8px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+#p5>h2,#p6>h2{display:inline-block;margin:0 0 10px;padding:4px 14px;border-radius:999px;background:color-mix(in srgb,var(--surf) 82%,transparent)}
+/* фон окна чата: тёмный лес с рисунками (черепа, мечи, монеты, камни) */
+#chl{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.13%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate%2822 24%29 rotate%28-15%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28112 18%29 rotate%2820%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2870 66%29%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%229%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%224.5%22/%3E%3C/g%3E%3Cg transform=%22translate%28142 78%29 rotate%2812%29%22%3E%3Cpath d=%22M12 2l9 8-9 14L3 10zM3 10h18M8 10l4-8 4 8%22/%3E%3C/g%3E%3Cg transform=%22translate%2818 100%29 rotate%288%29%22%3E%3Cpath d=%22M3 22V6l9-4 9 4v16M3 12h18%22/%3E%3C/g%3E%3Cg transform=%22translate%2890 128%29 rotate%28-10%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28144 140%29 rotate%28-25%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2834 156%29%22%3E%3Ccircle cx=%229%22 cy=%229%22 r=%227%22/%3E%3Ccircle cx=%229%22 cy=%229%22 r=%223.4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(rgba(10,20,14,.5),rgba(10,20,14,.5)),linear-gradient(var(--s1),var(--s2));border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+#chl .lk{color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
 </head>
 <body class="fight">
+<div id="bgs" class="bgs" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-sword" viewBox="0 0 24 24"><path d="M6 18L18 6M14 6h4v4M8 13l3 3M5 19l-1.5 1.5"/></symbol>
 <symbol id="i-helm" viewBox="0 0 24 24"><path d="M5 15a7 7 0 0 1 14 0v4H5zM5 15h14M12 8v7"/></symbol>
@@ -428,7 +442,9 @@ SND.init=c=>{SND.ctx=c;const m=c.createGain();m.gain.value=SND.vol;const k=c.cre
   const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.nb=n};
 function ctxGet(){
   if(!SND.ctx){try{SND.init(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
-  const c=SND.ctx;if(c.state==='suspended'&&!c.startRendering&&!document.hidden){try{c.resume()}catch(e){}}return c}
+  const c=SND.ctx;if(c.state!=='running'&&!c.startRendering&&!document.hidden){try{const pr=c.resume();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}return c}
+/* iPhone: после сворачивания звук в состоянии «interrupted», будим его при любом касании и играем беззвучный буфер */
+function wake(){const c=SND.ctx;if(!c||c.startRendering)return;if(c.state!=='running'){try{const b=c.createBuffer(1,1,22050),o=c.createBufferSource();o.buffer=b;o.connect(c.destination);o.start(0)}catch(e){}}}
 const ac=()=>SND.on?ctxGet():null;
 const env=(g,t,a,d,pk)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 function tone(o){const c=ac();if(!c)return;const t=c.currentTime+(o.at||0),a=o.a||.005,osc=c.createOscillator(),g=c.createGain();
@@ -460,7 +476,8 @@ const sfx={
   tick(){tone({type:'square',f0:900,d:.04,g:.12,lp:4000})},
   buy(){tone({type:'triangle',f0:392,f1:784,d:.18,g:.16});tone({type:'triangle',f0:784,d:.25,g:.12,at:.12})}
 };
-['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{ac();musicStart()},{passive:true}));
+['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(MUS.on||SND.on){ctxGet();wake()}ac();musicStart()},{passive:true,capture:true}));
+['pageshow','focus'].forEach(ev=>addEventListener(ev,()=>{try{if(SND.ctx&&(MUS.on||SND.on))ctxGet()}catch(e){}}));
 /* фоновая музыка: тихая мелодия леса, синтезируется на лету. На боссе тревожнее и быстрее */
 const MUS={on:true,run:false,timer:0,nextT:0,bar:0,vol:.5};
 try{MUS.on=localStorage.getItem('dodzyo-mus')!=='0'}catch(e){}
@@ -694,14 +711,14 @@ function scenery(host){
 /* время суток зависит от уровня: 3 уровня день, 2 вечер, 2 ночь; на боссе красное небо */
 function applyTod(){
   const m=((S.wave-1)%7)+1,c=m<=3?'':m<=5?'tod-s':'tod-n';
-  ['#stage','#hs'].forEach(q=>{const e=$(q);if(e){e.classList.remove('tod-s','tod-n');if(c)e.classList.add(c)}});
+  ['#stage','#hs','#bgs'].forEach(q=>{const e=$(q);if(e){e.classList.remove('tod-s','tod-n');if(c)e.classList.add(c)}});
 }
 function ambience(host){
   let h='<div class="fog f1"></div><div class="fog f2"></div>';
   for(let i=0;i<7;i++)h+=`<i class="ff" style="left:${Math.random()*100}%;top:${25+Math.random()*50}%;animation-delay:${-Math.random()*8}s;animation-duration:${6+Math.random()*6}s"></i>`;
   host.insertAdjacentHTML('beforeend',h);
 }
-forest($('#stage'));forest($('#hs'));scenery($('#stage'));scenery($('#hs'));ambience($('#stage'));ambience($('#hs'));applyTod();
+forest($('#stage'));forest($('#hs'));forest($('#bgs'));scenery($('#stage'));scenery($('#hs'));scenery($('#bgs'));ambience($('#stage'));ambience($('#hs'));applyTod();
 $('#stage').insertAdjacentHTML('beforeend','<div class="vig" id="vig"></div>');
 /* лут: игра на паузе; кнопки внизу, первую секунду они заблокированы, чтобы случайно не нажать во время боя */
 let loot=null,lootT=0;
