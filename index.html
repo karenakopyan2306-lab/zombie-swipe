@@ -294,6 +294,8 @@ body.lite .z svg{animation-duration:.7s}
 #chl{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.13%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate%2822 24%29 rotate%28-15%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28112 18%29 rotate%2820%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2870 66%29%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%229%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%224.5%22/%3E%3C/g%3E%3Cg transform=%22translate%28142 78%29 rotate%2812%29%22%3E%3Cpath d=%22M12 2l9 8-9 14L3 10zM3 10h18M8 10l4-8 4 8%22/%3E%3C/g%3E%3Cg transform=%22translate%2818 100%29 rotate%288%29%22%3E%3Cpath d=%22M3 22V6l9-4 9 4v16M3 12h18%22/%3E%3C/g%3E%3Cg transform=%22translate%2890 128%29 rotate%28-10%29%22%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%229%22/%3E%3Ccircle cx=%228.5%22 cy=%229%22 r=%222%22/%3E%3Ccircle cx=%2215.5%22 cy=%229%22 r=%222%22/%3E%3Cpath d=%22M8 19v5M12 19v5M16 19v5%22/%3E%3C/g%3E%3Cg transform=%22translate%28144 140%29 rotate%28-25%29%22%3E%3Cpath d=%22M3 21L21 3M15 3h6v6M7 15l4 4M2 24l3-3%22/%3E%3C/g%3E%3Cg transform=%22translate%2834 156%29%22%3E%3Ccircle cx=%229%22 cy=%229%22 r=%227%22/%3E%3Ccircle cx=%229%22 cy=%229%22 r=%223.4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(rgba(10,20,14,.5),rgba(10,20,14,.5)),linear-gradient(var(--s1),var(--s2));border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 #chl .lk{color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 @keyframes nwp{50%{box-shadow:0 0 0 5px rgba(229,50,45,.3)}}
+#nxt.hid{display:none!important}
+#nxt{padding-bottom:12px}
 </style>
 </head>
 <body class="fight">
@@ -713,7 +715,7 @@ $('#ups').addEventListener('click',e=>{
 });
 let tab='fight';
 const TABS=[['fight',1],['hero',2],['shop',4],['board',5],['chat',6]];
-function setTab(t){if(t!==tab)sfx.tick();tab=t;document.body.classList.toggle('fight',t==='fight');TABS.forEach(([n,i])=>{$('#p'+i).hidden=t!==n;$('#t'+i).classList.toggle('on',t===n);$('#t'+i).setAttribute('aria-selected',t===n)});renderUI();if(t==='board')loadBoard();if(t==='chat')openChat()}
+function setTab(t){if(t!==tab)sfx.tick();tab=t;$('#nxt').classList.toggle('hid',t!=='fight');document.body.classList.toggle('fight',t==='fight');TABS.forEach(([n,i])=>{$('#p'+i).hidden=t!==n;$('#t'+i).classList.toggle('on',t===n);$('#t'+i).setAttribute('aria-selected',t===n)});renderUI();if(t==='board')loadBoard();if(t==='chat')openChat()}
 TABS.forEach(([n,i])=>$('#t'+i).onclick=()=>setTab(n));
 /* фон: небо уже в CSS, лес рисуем деревьями в три слоя */
 function forest(host){
@@ -1126,7 +1128,7 @@ window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')strike('l');if(e.ke
 
 /* авто-режим для слабых телефонов: если кадры долго идут медленнее ~28 мс, включаем облегчённую графику */
 /* автообновление: если на GitHub уже лежит более новая версия, а телефон (особенно iPhone) показывает старую из кэша, открываем игру по новому адресу */
-const APP_VER='2026-12-20-c';
+const APP_VER='2026-12-20-d';
 (async()=>{try{
   const u=new URL(location.href);if(u.protocol!=='https:'&&u.protocol!=='http:')return;
   const r=await fetch(u.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -1212,20 +1214,20 @@ $('#dok').onclick=()=>{
 
 /* после победы игра стоит на паузе, пока игрок сам не нажмёт «Следующий уровень» */
 let nxT=0;
-function winModal(lv,isNew){try{winModal2(lv,isNew)}catch(e){naming=false;W.wait=0;startWave()}}
+function winModal(lv,isNew){try{winModal2(lv,isNew)}catch(e){W.wait=0;startWave()}}
 function winModal2(lv,isNew){
   if(!W.wait)return;
   if(loot||cur){setTimeout(()=>winModal(lv,isNew),400);return}
-  naming=true;
   const boss=S.wave%10===0,g=W.gold||0;
   $('#nxc').innerHTML=`<div class="big">${COIN}</div><h3>Уровень ${lv} пройден!</h3><div class="m">Золото за уровень: <b>+${g}</b> ${COIN}</div><p>Здоровье восстановлено.${isNew?'':' Вы проходите уже открытый уровень.'}</p>${boss?'<p style="color:var(--seal);font-weight:800">Впереди босс!</p>':''}`;
   $('#nxok').textContent=(isNew?'Уровень ':'Играть уровень ')+S.wave+' →';
   const lb=$('#nxb');clearTimeout(nxT);lb.classList.add('wait');nxT=setTimeout(()=>lb.classList.remove('wait'),900);
-  $('#nxt').classList.add('open');
+  $('#nxt').style.bottom=($('.tabs').offsetHeight||70)+'px';
+  $('#nxt').classList.toggle('hid',tab!=='fight');$('#nxt').classList.add('open');
 }
 $('#nxok').onclick=()=>{
   if($('#nxb').classList.contains('wait')||!W.wait)return;
-  $('#nxt').classList.remove('open');naming=false;W.wait=0;sfx.tick();startWave();
+  $('#nxt').classList.remove('open');W.wait=0;sfx.tick();startWave();
 };
 $('#dbtn').onclick=()=>showDaily(true);
 
