@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Додзё: зомби</title>
+<title>Zombie Tap</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
@@ -258,6 +258,25 @@ body.fight .app{height:calc(var(--vh,100svh) - env(safe-area-inset-top,0px) - en
 body.fight #p1{display:flex;flex-direction:column;flex:1;min-height:0}
 body.fight .stage{flex:1;min-height:220px;margin-top:8px}
 body.fight .stats.mini{margin:6px 0 0;flex:none}
+/* производительность: тяжёлые анимации выключены, слабые телефоны переключаются в облегчённый режим */
+.stage::before,.hs::before{animation:none!important;box-shadow:0 0 44px var(--sun)}
+.gs,.fo,.bird path{animation:none!important}
+.ff{box-shadow:none;background:radial-gradient(circle,#FFF3B0 0,rgba(255,230,128,.5) 40%,transparent 70%);width:10px;height:10px;will-change:transform}
+.fog,.cld,.bird{will-change:transform}
+.hw,.z svg{will-change:transform}
+.stage,.hs{contain:paint}
+/* вложенные анимации SVG перерисовывают весь рисунок каждый кадр, поэтому ходьба сделана на уровне всей картинки (быстро, на видеокарте) */
+.zl,.za,.tail{animation:none!important}
+.z svg{animation:walk2 .5s ease-in-out infinite alternate!important}
+@keyframes walk2{0%{transform:rotate(-3.5deg) translateY(0) scale(1.02,.97)}100%{transform:rotate(3.5deg) translateY(-3px) scale(.98,1.03)}}
+.z.dying svg{animation:die .3s ease-in forwards!important}
+.z.hit svg{animation:flinch .14s!important}
+body.lite .fog,body.lite .ff,body.lite .bird,body.lite .star{display:none!important}
+body.lite .cld{animation:none!important}
+body.lite .zl,body.lite .za,body.lite .tail,body.lite .hw,body.lite .myth{animation:none!important}
+body.lite .slash{filter:none}
+body.lite .fxr,body.lite .fxsoul{box-shadow:none}
+body.lite .z svg{animation-duration:.7s}
 </style>
 </head>
 <body class="fight">
@@ -676,7 +695,7 @@ function applyTod(){
 }
 function ambience(host){
   let h='<div class="fog f1"></div><div class="fog f2"></div>';
-  for(let i=0;i<14;i++)h+=`<i class="ff" style="left:${Math.random()*100}%;top:${25+Math.random()*50}%;animation-delay:${-Math.random()*8}s;animation-duration:${6+Math.random()*6}s"></i>`;
+  for(let i=0;i<7;i++)h+=`<i class="ff" style="left:${Math.random()*100}%;top:${25+Math.random()*50}%;animation-delay:${-Math.random()*8}s;animation-duration:${6+Math.random()*6}s"></i>`;
   host.insertAdjacentHTML('beforeend',h);
 }
 forest($('#stage'));forest($('#hs'));scenery($('#stage'));scenery($('#hs'));ambience($('#stage'));ambience($('#hs'));applyTod();
@@ -955,7 +974,7 @@ ${tk?'<path d="M11 14Q25 -2 39 14v4H11z" fill="#6C7A80" stroke="#1D2B22" stroke-
 let zs=[],W={total:0,spawned:0,killed:0,t:0,brk:0},combo=0,lastDir='',lastT=0;
 const half=()=>stage.clientWidth/2;
 function startWave(){applyTod();if(S.wave%10===0)setTimeout(()=>{if(W.spawned<W.total&&S.wave%10===0){banner('БОСС!');sfx.boss();shake('sh2');fxFlash('#C2403A')}},350);W={total:Math.min(24,4+Math.floor(S.wave*.45)),spawned:0,killed:0,t:.4,brk:0};stage.classList.toggle('boss',S.wave%10===0);renderWave()}
-function burst(x,y,n,col,spread,size){for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.28,d=15+Math.random()*spread;p.className='pt';
+function burst(x,y,n,col,spread,size){if(LITE)n=Math.ceil(n/2);if(stage.childElementCount>70)return;for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.28,d=15+Math.random()*spread;p.className='pt';
   p.style.cssText=`left:${x}px;bottom:${y}px;width:${size}px;height:${size}px;background:${col};--dx:${Math.cos(a)*d}px;--dy:${-Math.abs(Math.sin(a))*d-Math.random()*30}px`;stage.appendChild(p);p.addEventListener('animationend',()=>p.remove())}}
 function shake(c){stage.classList.remove('sh','sh2');void stage.offsetWidth;stage.classList.add(c)}
 function flashHurt(){const v=$('#vig');v.classList.remove('on');void v.offsetWidth;v.classList.add('on')}
@@ -983,6 +1002,7 @@ function fxDrop(x,y,col,r){
   if(r>=2)fxFlash(col);
 }
 function confetti(n){
+  if(LITE)n=Math.ceil(n/2);
   const cols=['#F0BF45','#3F7FD0','#9A5BD1','#E2457A','#4CAF7A','#fff'],w=stage.clientWidth||360;
   for(let i=0;i<n;i++){const e=document.createElement('i');e.className='fx conf';
     e.style.cssText=`left:${Math.random()*w}px;background:${cols[i%cols.length]};--cx:${Math.random()*80-40}px;--cr:${(Math.random()*900-450)|0}deg;--cd:${(1.3+Math.random()*1.3).toFixed(2)}s;animation-delay:${(Math.random()*.5).toFixed(2)}s`;
@@ -1050,6 +1070,18 @@ let ax=null;
 stage.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect();strike(e.clientX<r.left+r.width/2?'l':'r')});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')strike('l');if(e.key==='ArrowRight')strike('r')});
 
+
+/* авто-режим для слабых телефонов: если кадры долго идут медленнее ~28 мс, включаем облегчённую графику */
+let LITE=false;
+function setLite(){if(LITE)return;LITE=true;document.body.classList.add('lite')}
+try{if((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))setLite()}catch(e){}
+(function(){let t0=0,n=0,slow=0,pv=0;function f(ts){if(pv&&ts-pv>400){t0=0;n=0;slow=0}pv=ts;if(!t0)t0=ts;n++;if(ts-t0>2000){const ms=(ts-t0)/n;slow=ms>28?slow+1:0;if(slow>=2)setLite();t0=ts;n=0}if(!LITE&&!document.hidden)requestAnimationFrame(f);else if(!LITE)setTimeout(()=>requestAnimationFrame(f),1000)}requestAnimationFrame(f)})();
+/* счётчик кадров: 5 быстрых нажатий на надпись «Уровень» показывают/прячут FPS */
+(function(){let c=0,tm=0,box=null,t0=0,n=0;
+  $('#wv').addEventListener('click',()=>{const now=Date.now();c=now-tm<1500?c+1:1;tm=now;if(c>=5){c=0;if(box){box.remove();box=null;return}
+    box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:6px;z-index:99;background:rgba(0,0,0,.75);color:#7CFF8A;font:700 13px monospace;padding:3px 7px;border-radius:6px;pointer-events:none';box.textContent='FPS…';document.body.appendChild(box);t0=0;n=0;
+    (function f(ts){if(!box)return;if(!t0)t0=ts;n++;if(ts-t0>1000){box.textContent='FPS '+Math.round(n*1000/(ts-t0))+(LITE?' lite':'');t0=ts;n=0}requestAnimationFrame(f)})(performance.now())}})
+})();
 let last=0;
 function loop(ts){
   requestAnimationFrame(loop);
@@ -1159,7 +1191,7 @@ $('#ibtn').onclick=openInvite;$('#iclose2').onclick=closeInvite;
 $('#inv').addEventListener('pointerdown',e=>{if(e.target===$('#inv'))closeInvite()});
 $('#ishare').onclick=()=>{
   const l=refLink();if(!l)return;
-  const url='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent('Играй со мной в Зомби-свайп! Получишь '+RF_IN+' золота за вход.');
+  const url='https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent('Играй со мной в Zombie Tap! Получишь '+RF_IN+' золота за вход.');
   try{if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}
 };
 $('#icopy').onclick=async()=>{
