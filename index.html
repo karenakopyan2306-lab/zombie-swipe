@@ -444,6 +444,19 @@ SND.init=c=>{SND.ctx=c;const m=c.createGain();m.gain.value=SND.vol;const k=c.cre
 function ctxGet(){
   if(!SND.ctx){try{SND.init(new (window.AudioContext||window.webkitAudioContext)())}catch(e){return null}}
   const c=SND.ctx;if(c.state!=='running'&&!c.startRendering&&!document.hidden){try{const pr=c.resume();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}return c}
+/* iPhone: без этого звук идёт как «рингтон» (тихо, глохнет от беззвучного режима). Включаем режим «воспроизведение медиа» */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let MEDIA=null;
+function mediaKick(){
+  try{
+    if(!MEDIA){
+      const n=4000,u=new Uint8Array(44+n),v=new DataView(u.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)u[o+i]=t.charCodeAt(i)};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);u.fill(128,44);
+      MEDIA=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/wav'})));MEDIA.loop=true;MEDIA.volume=.01;MEDIA.setAttribute('playsinline','');
+    }
+    if(MEDIA.paused){const pr=MEDIA.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  }catch(e){}
+}
 /* iPhone: после сворачивания звук в состоянии «interrupted», будим его при любом касании и играем беззвучный буфер */
 function wake(){const c=SND.ctx;if(!c||c.startRendering)return;if(c.state!=='running'){try{const b=c.createBuffer(1,1,22050),o=c.createBufferSource();o.buffer=b;o.connect(c.destination);o.start(0)}catch(e){}}}
 const ac=()=>SND.on?ctxGet():null;
@@ -477,7 +490,15 @@ const sfx={
   tick(){tone({type:'square',f0:900,d:.04,g:.12,lp:4000})},
   buy(){tone({type:'triangle',f0:392,f1:784,d:.18,g:.16});tone({type:'triangle',f0:784,d:.25,g:.12,at:.12})}
 };
-['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(MUS.on||SND.on){ctxGet();wake()}ac();musicStart()},{passive:true,capture:true}));
+['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(MUS.on||SND.on){mediaKick();ctxGet();wake()}ac();musicStart()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&MEDIA)MEDIA.pause()}catch(e){}});
+/* если телефон не даёт включить звук, показываем подсказку: достаточно коснуться экрана */
+(function(){let el=null;setInterval(()=>{
+  if(document.hidden||!(MUS.on||SND.on)){if(el){el.remove();el=null}return}
+  const c=SND.ctx,bad=c&&!c.startRendering&&c.state!=='running';
+  if(bad&&!el){el=document.createElement('div');el.textContent='Звук выключен. Коснитесь экрана, чтобы включить';el.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:95;background:rgba(0,0,0,.78);color:#fff;font:600 13px Manrope,system-ui,sans-serif;padding:7px 14px;border-radius:999px;pointer-events:none;white-space:nowrap';document.body.appendChild(el)}
+  else if(!bad&&el){el.remove();el=null}
+},1500)})();
 ['pageshow','focus'].forEach(ev=>addEventListener(ev,()=>{try{if(SND.ctx&&(MUS.on||SND.on))ctxGet()}catch(e){}}));
 /* фоновая музыка: тихая мелодия леса, синтезируется на лету. На боссе тревожнее и быстрее */
 const MUS={on:true,run:false,timer:0,nextT:0,bar:0,vol:.5};
